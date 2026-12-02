@@ -1,51 +1,24 @@
 # emmanuelchucks.com
 
-Personal site and writing playground for Emmanuel Chucks, built on RedwoodSDK, React, Cloudflare, and MDX.
+Personal site at [emmanuelchucks.com](https://emmanuelchucks.com) — a static [Astro](https://astro.build) site served via Cloudflare Workers static assets, with a small Worker (`worker/index.ts`) handling HTTP byte-range requests for video and audio clips.
 
-## Stack
+## Requirements
 
-- RedwoodSDK for routing, rendering, and Worker integration
-- React 19
-- Cloudflare Workers via `@cloudflare/vite-plugin`
-- MDX posts powered by `@content-collections/*`
-- Tailwind CSS
-- Vite for `dev` and `build`
-- Vite+ for `check` and `check:fix`
+- Node.js 26 (`devEngines` in `package.json`, `.node-version`)
+- pnpm 12 (`packageManager` in `package.json`)
 
 ## Scripts
 
 ```sh
-pnpm dev
-pnpm build
-pnpm preview
-pnpm check
-pnpm check:fix
-pnpm typegen
+pnpm install
+pnpm dev             # Astro dev server
+pnpm build           # build static site to dist/
+pnpm check           # Vite+ lint, format, and TypeScript
+pnpm test            # Playwright tests against wrangler dev (Chromium, Firefox, WebKit)
+pnpm lighthouse      # Lighthouse CI against dist/
+pnpm deploy          # build and deploy with Wrangler
 ```
 
-`pnpm dev` and `pnpm build` stay on plain Vite for now. Static checks run through Vite+ so linting, formatting, and type checking stay unified under one command.
+## License
 
-## Content
-
-Posts live in [src/content](/Users/emmanuelchucks/projects/emmanuelchucks.com/src/content). Each post folder can include:
-
-- `post.mdx` for the written post
-- `demo.tsx` for an interactive embed
-- supporting assets like audio or helper modules
-
-Idea capture for future writing lives in [POST-IDEAS.md](/Users/emmanuelchucks/projects/emmanuelchucks.com/POST-IDEAS.md).
-
-## Structure
-
-- [src/worker.ts](/Users/emmanuelchucks/projects/emmanuelchucks.com/src/worker.ts) wires routes and layouts
-- [src/app](/Users/emmanuelchucks/projects/emmanuelchucks.com/src/app) contains layouts, pages, components, and shared utilities
-- [content-collections.ts](/Users/emmanuelchucks/projects/emmanuelchucks.com/content-collections.ts) defines post metadata and generated content wiring
-- [vite.config.ts](/Users/emmanuelchucks/projects/emmanuelchucks.com/vite.config.ts) composes the site-specific Vite config with the shared `@kasoa/vite-plus-config` React preset
-
-## Local Dev
-
-1. `pnpm install`
-2. `pnpm typegen`
-3. `pnpm dev`
-
-Open the local URL Vite prints in the terminal.
+Code is licensed under the [MIT License](LICENSE). Personal writing, images, videos, portrait, and CV (`public/cv.pdf`) are all rights reserved.

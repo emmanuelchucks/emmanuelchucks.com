@@ -1,0 +1,20 @@
+---
+import dashboardAfterDark from "../../assets/work/kontena/dashboard-after-dark.png";
+import dashboardAfter from "../../assets/work/kontena/dashboard-after.png";
+import dashboardBefore from "../../assets/work/kontena/dashboard-before.png";
+import orderAfterDark from "../../assets/work/kontena/order-after-dark.png";
+import orderAfter from "../../assets/work/kontena/order-after.png";
+import orderBefore from "../../assets/work/kontena/order-before.png";
+import shopAfterDark from "../../assets/work/kontena/shop-after-dark.png";
+import shopAfter from "../../assets/work/kontena/shop-after.png";
+import shopBefore from "../../assets/work/kontena/shop-before.png";
+import Compare from "./compare.astro";
+
+const pairs = [
+  { id: "shop", label: "Shop", before: shopBefore, after: shopAfter, afterDark: shopAfterDark, alt: "A seller's shop: choose a network and a bundle, enter the number, pay with MoMo." },
+  { id: "order", label: "Order", before: orderBefore, after: orderAfter, afterDark: orderAfterDark, alt: "An order's status after paying." },
+  { id: "dashboard", label: "Seller", before: dashboardBefore, after: dashboardAfter, afterDark: dashboardAfterDark, alt: "The seller's dashboard: sales, profit and the shop's link." },
+];
+---
+
+<Compare pairs={pairs} />

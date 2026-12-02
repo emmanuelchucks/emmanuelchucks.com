@@ -1,0 +1,236 @@
+---
+import cleanUrl from "../assets/audio/terminal-call-clean.m4a?url";
+import lossUrl from "../assets/audio/terminal-call-loss2.m4a?url";
+---
+
+<div class="tc-audio" data-clean={cleanUrl} data-loss={lossUrl}>
+  <div class="tc-row">
+    <button class="tc-play" type="button" aria-label="Play audio sample" aria-pressed="false">
+      <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+      <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.5v13H7zm6.5 0H17v13h-3.5z" /></svg>
+    </button>
+    <div class="tc-modes" role="radiogroup" aria-label="Network condition">
+      <label><input type="radio" name="tc-net" value="clean" checked />Clean network</label>
+      <label><input type="radio" name="tc-net" value="loss" />2% packet loss</label>
+    </div>
+    <span class="tc-time" aria-hidden="true">0:00 / 0:13</span>
+  </div>
+  <div class="tc-track" aria-hidden="true"><span class="tc-fill"></span></div>
+  <p class="tc-cap">Switch mid-sentence. Both clips are the same call through Cloudflare's SFU, with up to 60 ms of random jitter added on the 2% loss run.</p>
+</div>
+
+<style>
+  .tc-audio {
+    width: min(100% - 48px, 600px); margin: 0 auto; padding: 18px 20px;
+    border: 1px solid var(--edge); border-radius: 12px;
+    background: light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.03));
+    display: grid; gap: 14px;
+  }
+  .tc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .tc-play {
+    display: grid; place-items: center; width: 38px; height: 38px; padding: 0; flex: none;
+    border: 1px solid var(--ink); border-radius: 50%; background: var(--ink); color: var(--bg); cursor: pointer;
+  }
+  .tc-play svg { width: 16px; height: 16px; fill: currentColor; }
+  .tc-play .ic-pause { display: none; }
+  .tc-play[aria-pressed="true"] .ic-play { display: none; }
+  .tc-play[aria-pressed="true"] .ic-pause { display: block; }
+  .tc-play:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .tc-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tc-modes label {
+    position: relative; padding: 5px 12px; border: 1px solid var(--edge); border-radius: 999px;
+    font-size: 13.5px; color: var(--muted); cursor: pointer;
+  }
+  .tc-modes label:has(input:checked) { color: var(--ink); border-color: var(--ink); }
+  .tc-modes label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .tc-modes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+
+  .tc-time { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tc-track { height: 3px; border-radius: 999px; background: var(--edge); overflow: hidden; }
+  .tc-fill { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left center; transform: scaleX(0); }
+  .tc-cap { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+</style>
+
+<script>
+  const fmt = (sec: number) => {
+    const s = Math.max(0, Math.floor(sec));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>(".tc-audio")) {
+    const playBtn = root.querySelector<HTMLButtonElement>(".tc-play");
+    const fill = root.querySelector<HTMLElement>(".tc-fill");
+    const timeEl = root.querySelector<HTMLElement>(".tc-time");
+    const cleanSrc = root.dataset.clean;
+    const lossSrc = root.dataset.loss;
+    if (!playBtn || !fill || !timeEl || !cleanSrc || !lossSrc) continue;
+
+    let rawPromise: Promise<[ArrayBuffer, ArrayBuffer]> | undefined;
+    const prefetch = () => {
+      rawPromise ??= Promise.all([
+        fetch(cleanSrc).then((r) => r.arrayBuffer()),
+        fetch(lossSrc).then((r) => r.arrayBuffer()),
+      ]);
+      return rawPromise;
+    };
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          void prefetch().catch(() => {
+            rawPromise = undefined;
+          });
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "80% 0px" },
+    );
+    obs.observe(root);
+
+    let ctx: AudioContext | undefined;
+    let buffers: { clean: AudioBuffer; loss: AudioBuffer; duration: number } | undefined;
+    let decoding: Promise<typeof buffers> | undefined;
+    let active: "clean" | "loss" = "clean";
+    let playing = false;
+    let offset = 0;
+    let startedAt = 0;
+    let raf = 0;
+    let nodes:
+      | {
+          cleanSrc: AudioBufferSourceNode;
+          lossSrc: AudioBufferSourceNode;
+          cleanGain: GainNode;
+          lossGain: GainNode;
+        }
+      | undefined;
+
+    const loadBuffers = async (audioCtx: AudioContext) => {
+      if (buffers) return buffers;
+      decoding ??= (async () => {
+        const [cleanRaw, lossRaw] = await prefetch();
+        const [clean, loss] = await Promise.all([
+          audioCtx.decodeAudioData(structuredClone(cleanRaw)),
+          audioCtx.decodeAudioData(structuredClone(lossRaw)),
+        ]);
+        buffers = { clean, loss, duration: Math.min(clean.duration, loss.duration) };
+        timeEl.textContent = `${fmt(offset)} / ${fmt(buffers.duration)}`;
+        return buffers;
+      })().catch((error: unknown) => {
+        decoding = undefined;
+        rawPromise = undefined;
+        throw error;
+      });
+      return decoding;
+    };
+
+    const stopNodes = () => {
+      if (!nodes) return;
+      const prev = nodes;
+      nodes = undefined;
+      try {
+        prev.cleanSrc.stop();
+        prev.lossSrc.stop();
+      } catch {
+        // Already stopped.
+      }
+      prev.cleanSrc.disconnect();
+      prev.lossSrc.disconnect();
+      prev.cleanGain.disconnect();
+      prev.lossGain.disconnect();
+    };
+
+    const tick = () => {
+      if (!playing || !ctx || !buffers) {
+        raf = 0;
+        return;
+      }
+      const elapsed = Math.min(buffers.duration, ctx.currentTime - startedAt);
+      fill.style.transform = `scaleX(${buffers.duration > 0 ? elapsed / buffers.duration : 0})`;
+      timeEl.textContent = `${fmt(elapsed)} / ${fmt(buffers.duration)}`;
+      if (elapsed >= buffers.duration) {
+        playing = false;
+        offset = 0;
+        stopNodes();
+        playBtn.setAttribute("aria-pressed", "false");
+        fill.style.transform = "scaleX(0)";
+        timeEl.textContent = `0:00 / ${fmt(buffers.duration)}`;
+        raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    const startPlayback = (audioCtx: AudioContext, loaded: NonNullable<typeof buffers>) => {
+      stopNodes();
+      const cleanNode = audioCtx.createBufferSource();
+      const lossNode = audioCtx.createBufferSource();
+      const cleanGain = audioCtx.createGain();
+      const lossGain = audioCtx.createGain();
+      cleanNode.buffer = loaded.clean;
+      lossNode.buffer = loaded.loss;
+      cleanGain.gain.value = active === "clean" ? 1 : 0;
+      lossGain.gain.value = active === "loss" ? 1 : 0;
+      cleanNode.connect(cleanGain).connect(audioCtx.destination);
+      lossNode.connect(lossGain).connect(audioCtx.destination);
+
+      const when = audioCtx.currentTime;
+      const startOffset = offset >= loaded.duration - 0.05 ? 0 : offset;
+      cleanNode.start(when, startOffset);
+      lossNode.start(when, startOffset);
+      startedAt = when - startOffset;
+      playing = true;
+      nodes = { cleanSrc: cleanNode, lossSrc: lossNode, cleanGain, lossGain };
+      playBtn.setAttribute("aria-pressed", "true");
+      if (raf === 0) raf = requestAnimationFrame(tick);
+    };
+
+    playBtn.addEventListener("click", async () => {
+      // Set playback audio session (iOS 17+ Safari) so audio plays even when the mute switch is on,
+      // and create/resume AudioContext synchronously inside the user gesture.
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (session) session.type = "playback";
+      const AudioCtx =
+        globalThis.AudioContext ??
+        (globalThis as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      ctx ??= new AudioCtx();
+      const resumePromise = ctx.state === "suspended" ? ctx.resume() : Promise.resolve();
+
+      if (playing) {
+        offset = Math.min(buffers?.duration ?? 14, ctx.currentTime - startedAt);
+        playing = false;
+        stopNodes();
+        cancelAnimationFrame(raf);
+        raf = 0;
+        playBtn.setAttribute("aria-pressed", "false");
+        return;
+      }
+
+      try {
+        await resumePromise;
+        const loaded = await loadBuffers(ctx);
+        if (!loaded) return;
+        startPlayback(ctx, loaded);
+      } catch {
+        playBtn.setAttribute("aria-pressed", "false");
+      }
+    });
+
+    root.addEventListener("change", (event) => {
+      const input = event.target as HTMLInputElement | null;
+      if (!input || input.name !== "tc-net") return;
+      const nextMode: "clean" | "loss" = input.value === "loss" ? "loss" : "clean";
+      if (nextMode === active) return;
+      active = nextMode;
+      // Both tracks run in lockstep on one AudioContext clock: crossfade gains over 15 ms without restarting.
+      if (playing && ctx && nodes) {
+        const now = ctx.currentTime;
+        nodes.cleanGain.gain.cancelScheduledValues(now);
+        nodes.lossGain.gain.cancelScheduledValues(now);
+        nodes.cleanGain.gain.setValueAtTime(nodes.cleanGain.gain.value, now);
+        nodes.lossGain.gain.setValueAtTime(nodes.lossGain.gain.value, now);
+        nodes.cleanGain.gain.linearRampToValueAtTime(active === "clean" ? 1 : 0, now + 0.015);
+        nodes.lossGain.gain.linearRampToValueAtTime(active === "loss" ? 1 : 0, now + 0.015);
+      }
+    });
+  }
+</script>

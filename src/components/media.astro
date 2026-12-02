@@ -1,0 +1,506 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { clip } from "../lib/clips";
+import { placeholderFor, placeholderOf } from "../lib/placeholder";
+
+export type Frame = "phone" | "detail" | "window" | "menu" | "wide" | "duo" | "print" | "story";
+interface Common {
+  alt: string;
+  frame?: Frame;
+  sizes?: string;
+  caption?: string;
+  label?: string;
+  eager?: boolean;
+  slowmo?: boolean;
+  sound?: boolean;
+}
+export type Screen = Common & ({ light: ImageMetadata; dark?: ImageMetadata } | { clip: string });
+type Props = Screen;
+
+const { props } = Astro;
+const frame = props.frame ?? "phone";
+const eager = props.eager ?? false;
+const slowmo = props.slowmo ?? false;
+const sound = props.sound ?? false;
+const widths = { phone: 340, detail: 460, window: 760, menu: 300, wide: 680, duo: 700, print: 260, story: 260 } as const;
+const sizesByFrame: Record<Frame, string> = {
+  phone: "(max-width: 760px) min(82vw, 320px), 320px",
+  detail: "(max-width: 760px) calc(100vw - 48px), 440px",
+  window: "(max-width: 760px) calc(100vw - 48px), 740px",
+  menu: "(max-width: 760px) min(82vw, 290px), 290px",
+  wide: "(max-width: 760px) calc(100vw - 48px), 740px",
+  duo: "(max-width: 760px) calc(100vw - 48px), 680px",
+  print: "(max-width: 899px) 45vw, 260px",
+  story: "(max-width: 899px) 45vw, 260px",
+};
+const responsiveWidths = (w: number) => [Math.round(w * 0.75), w, w * 2];
+const size = { widths: responsiveWidths(widths[frame]) };
+const imgSizes = props.sizes ?? sizesByFrame[frame];
+const both = async (src: ImageMetadata) => ({
+  avif: await getImage({ src, ...size, format: "avif", quality: 60 }),
+  webp: await getImage({ src, ...size, format: "webp", quality: 88 }),
+});
+type Sized = Awaited<ReturnType<typeof both>>;
+
+const isClip = "clip" in props;
+const modes = isClip ? clip(props.clip) : [];
+const firstLight = isClip ? (modes[0] as (typeof modes)[number]).firstImage : props.light;
+const firstDark = isClip ? modes.find((m) => m.mode === "dark")?.firstImage : props.dark;
+const lastLight = isClip ? (modes[0] as (typeof modes)[number]).last : undefined;
+const lastDark = isClip ? modes.find((m) => m.mode === "dark")?.last : undefined;
+
+const poster = { light: await both(firstLight), dark: firstDark && (await both(firstDark)) };
+const still = lastLight && { light: await both(lastLight), dark: lastDark && (await both(lastDark)) };
+
+const placeholder = isClip
+  ? {
+      light: await placeholderOf((modes[0] as (typeof modes)[number]).first),
+      dark: await placeholderOf((modes.find((m) => m.mode === "dark") ?? (modes[0] as (typeof modes)[number])).first),
+    }
+  : { light: await placeholderFor(props.light), dark: await placeholderFor(props.dark ?? props.light) };
+
+const stageStyle = [
+  `aspect-ratio: ${firstLight.width} / ${firstLight.height}`,
+  placeholder.light !== undefined && `--ph-light: url(${placeholder.light})`,
+  placeholder.dark !== undefined && `--ph-dark: url(${placeholder.dark})`,
+]
+  .filter(Boolean)
+  .join("; ");
+
+const img = (s: Sized, alt: string, isEager = false) => ({
+  src: s.webp.src,
+  srcset: s.webp.srcSet.attribute,
+  sizes: imgSizes,
+  width: s.webp.attributes.width,
+  height: s.webp.attributes.height,
+  alt,
+  loading: (isEager ? "eager" : "lazy") as "eager" | "lazy",
+  decoding: "async" as const,
+  ...(isEager ? { fetchpriority: "high" as const } : {}),
+});
+const hasTools = isClip && (slowmo || sound);
+---
+
+<figure class={frame}>
+  <div class="stage" style={stageStyle}>
+    <picture class:list={[{ poster: isClip }]}>
+      {poster.dark && <source media="(prefers-color-scheme: dark)" type="image/avif" srcset={poster.dark.avif.srcSet.attribute} sizes={imgSizes} />}
+      {poster.dark && <source media="(prefers-color-scheme: dark)" type="image/webp" srcset={poster.dark.webp.srcSet.attribute} sizes={imgSizes} />}
+      <source type="image/avif" srcset={poster.light.avif.srcSet.attribute} sizes={imgSizes} />
+      <img {...img(poster.light, props.alt, eager)} />
+    </picture>
+    {
+      still && (
+        <picture class="still" aria-hidden="true">
+          {still.dark && <source media="(prefers-color-scheme: dark)" type="image/avif" srcset={still.dark.avif.srcSet.attribute} sizes={imgSizes} />}
+          {still.dark && <source media="(prefers-color-scheme: dark)" type="image/webp" srcset={still.dark.webp.srcSet.attribute} sizes={imgSizes} />}
+          <source type="image/avif" srcset={still.light.avif.srcSet.attribute} sizes={imgSizes} />
+          <img {...img(still.light, "")} />
+        </picture>
+      )
+    }
+    {
+      modes.map((m) => (
+        <video
+          class:list={[m.mode && `for-${m.mode}`]}
+          muted
+          loop
+          playsinline
+          disableremoteplayback
+          preload="none"
+          aria-hidden="true"
+          data-hevc={m.hevc}
+          data-h264={m.h264}
+        />
+      ))
+    }
+    {
+      isClip && (
+        <>
+          <span class="progress" aria-hidden="true"></span>
+          <button class="toggle" type="button" aria-label="Pause or play clip">
+            <span class="glyph" aria-hidden="true">
+              <svg class="play" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z" /></svg>
+            </span>
+          </button>
+        </>
+      )
+    }
+  </div>
+  {
+    (props.caption || hasTools) && (
+      <figcaption class:list={[{ "has-tools": hasTools }]}>
+        {props.caption && <span>{props.caption}</span>}
+        {hasTools && (
+          <span class="clip-tools">
+            {sound && (
+              <button class="mute" type="button" aria-pressed="false" aria-label="Toggle sound">
+                Sound
+              </button>
+            )}
+            {slowmo && (
+              <button class="speed" type="button" aria-pressed="false" aria-label="Toggle half speed">
+                0.5×
+              </button>
+            )}
+          </span>
+        )}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style is:global>
+  .stage {
+    position: relative; overflow: clip; outline: 1px solid var(--edge); outline-offset: -1px;
+    box-shadow: 0 0.5px 0.75px var(--contact), 1px 3px 8px var(--shade);
+    background: var(--ph-light, var(--edge)) center / 100% 100% no-repeat;
+  }
+  @media (prefers-color-scheme: dark) { .stage { background-image: var(--ph-dark, none); } }
+  .stage > picture, .stage img { display: block; width: 100%; height: 100%; }
+  .stage .still { position: absolute; inset: 0; display: none; }
+  .stage video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 140ms ease-out; }
+  .stage video.on { opacity: 1; }
+
+  .stage.stalled video { display: none; }
+  .stage.stalled .still { display: block; }
+  @media (prefers-reduced-motion: reduce) {
+    .stage:not(.wanted) video { display: none; }
+    .stage:not(.wanted) .still { display: block; }
+    .stage:not(.wanted) .progress { display: none; }
+  }
+
+  .progress {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 2px;
+    background: color-mix(in srgb, var(--ink) 45%, transparent);
+    transform-origin: left center; transform: scaleX(0);
+    pointer-events: none; opacity: 0; transition: opacity 180ms ease-out;
+  }
+  .stage.playing .progress { opacity: 1; will-change: transform; }
+
+  .toggle { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: inherit; }
+  .glyph {
+    position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+    border-radius: 50%; background: rgb(0 0 0 / 0.58);
+    color: #fff; opacity: 0; transform: scale(0.92);
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+  }
+  .glyph svg { width: 22px; height: 22px; fill: currentColor; }
+  .stage:is(.held, .stalled) .glyph { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .stage:not(.wanted) .glyph { opacity: 1; transform: none; }
+  }
+
+  figcaption.has-tools { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .clip-tools { display: inline-flex; gap: 6px; flex: none; }
+  .speed, .mute {
+    flex: none; padding: 2px 8px; border: 1px solid var(--edge); border-radius: 999px;
+    background: none; color: var(--muted); font: 500 12px/1.4 inherit; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .speed:hover, .mute:hover { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+  .speed[aria-pressed="true"], .mute[aria-pressed="true"] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+
+  @media (prefers-color-scheme: dark) { .stage video.for-light { display: none; } }
+  @media (prefers-color-scheme: light) { .stage video.for-dark { display: none; } }
+
+  .phone .stage { border-radius: 14.1% / 6.5%; }
+  .detail .stage { border-radius: min(5vw, 24px); }
+  .window .stage { border-radius: 2.1% / 3.15%; }
+  .menu .stage { border-radius: 4.3% / 3.75%; }
+  .wide .stage { border-radius: 12px; }
+  .duo .stage { border-radius: 6.85% / 6.5%; }
+  .print .stage { border-radius: 6px; }
+  .story .stage { border-radius: 14px; }
+</style>
+
+<script>
+  const MAX_PLAYING = 3;
+  const HEVC = 'video/mp4; codecs="hvc1.1.6.L150.B0"';
+  const visible = new Map<HTMLVideoElement, number>();
+  const near = new Set<Element>();
+  const armed = new WeakSet<HTMLVideoElement>();
+  const held = new WeakSet<HTMLVideoElement>();
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const darkScheme = matchMedia("(prefers-color-scheme: dark)");
+
+  const narrowScreen = matchMedia("(max-width: 899px)");
+  const syncManyInert = () => {
+    for (const group of document.querySelectorAll<HTMLElement>(".screens.many")) {
+      const tabbed = group.classList.contains("always-choose") || narrowScreen.matches;
+      const active = group.querySelector<HTMLInputElement>(".choose input:checked")?.value ?? "0";
+      for (const pick of group.querySelectorAll<HTMLElement>(".pick")) {
+        pick.inert = tabbed && pick.dataset.i !== active;
+      }
+    }
+  };
+  syncManyInert();
+  narrowScreen.addEventListener("change", () => {
+    syncManyInert();
+    rearmAndSettle();
+  });
+
+  const matchesScheme = (video: HTMLVideoElement) => {
+    if (video.classList.contains("for-dark")) return darkScheme.matches;
+    if (video.classList.contains("for-light")) return !darkScheme.matches;
+    return true;
+  };
+  const shown = (video: HTMLVideoElement) =>
+    matchesScheme(video) &&
+    video.closest("[inert]") === null &&
+    video.getClientRects().length > 0 &&
+    getComputedStyle(video).visibility !== "hidden";
+
+  function arm(video: HTMLVideoElement, force = false) {
+    if (armed.has(video) || !matchesScheme(video)) return;
+    if (!force && !shown(video)) return;
+    armed.add(video);
+    const el = video;
+    el.preload = force && !shown(video) ? "metadata" : "auto";
+    const sources = [
+      [el.dataset.hevc, HEVC],
+      [el.dataset.h264, "video/mp4"],
+    ] as const;
+    for (const [src, type] of sources) {
+      if (src === undefined) continue;
+      const source = document.createElement("source");
+      source.src = src;
+      source.type = type;
+      el.append(source);
+    }
+    el.load();
+  }
+
+  function reveal(video: HTMLVideoElement) {
+    const show = () => {
+      video.classList.add("on");
+      video.closest(".stage")?.classList.add("playing");
+    };
+    if ("requestVideoFrameCallback" in video) video.requestVideoFrameCallback(show);
+    else video.addEventListener("playing", show, { once: true });
+  }
+
+  let rafId = 0;
+  let lastTick = 0;
+  function tickProgress(now: number) {
+    let anyActive = false;
+    const due = now - lastTick >= 64;
+    if (due) lastTick = now;
+    for (const video of document.querySelectorAll<HTMLVideoElement>(".stage video")) {
+      if (video.paused || !shown(video) || !Number.isFinite(video.duration) || video.duration <= 0) continue;
+      anyActive = true;
+      if (!due) continue;
+      const bar = video.closest(".stage")?.querySelector<HTMLElement>(".progress");
+      if (bar) bar.style.transform = `scaleX(${video.currentTime / video.duration})`;
+    }
+    rafId = anyActive ? requestAnimationFrame(tickProgress) : 0;
+  }
+  function ensureProgress() {
+    if (rafId === 0) rafId = requestAnimationFrame(tickProgress);
+  }
+
+  async function start(target: HTMLVideoElement) {
+    const stage = target.closest<HTMLElement>(".stage");
+    const rate = Number(stage?.dataset.rate ?? "1");
+    const player = target;
+    player.playbackRate = Number.isFinite(rate) && rate > 0 ? rate : 1;
+    try {
+      await player.play();
+      reveal(player);
+      ensureProgress();
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        stage?.classList.add("stalled");
+        stage?.classList.remove("playing");
+      }
+    }
+  }
+
+  function settle() {
+    if (reducedMotion.matches) {
+      for (const video of document.querySelectorAll<HTMLVideoElement>(".stage video")) {
+        if (!video.closest(".stage")?.classList.contains("wanted") && !video.paused) video.pause();
+      }
+      return;
+    }
+    const ranked = [...visible.entries()]
+      .filter(([video, ratio]) => shown(video) && ratio >= 0.1)
+      .toSorted((a, b) => b[1] - a[1]);
+    const chosen = new Set(ranked.slice(0, MAX_PLAYING).map(([video]) => video));
+    for (const video of document.querySelectorAll<HTMLVideoElement>(".stage video")) {
+      if (!chosen.has(video) || held.has(video)) {
+        if (!video.paused) video.pause();
+        continue;
+      }
+      arm(video);
+      if (!video.paused) {
+        ensureProgress();
+        continue;
+      }
+      void start(video);
+    }
+  }
+
+  for (const toggle of document.querySelectorAll<HTMLButtonElement>(".stage .toggle")) {
+    const stage = toggle.parentElement;
+    if (stage === null) continue;
+    toggle.addEventListener("click", () => {
+      stage.classList.add("wanted");
+      const video = [...stage.querySelectorAll("video")].find((v) => shown(v));
+      if (video === undefined) return;
+      arm(video);
+      if (video.paused) {
+        held.delete(video);
+        stage.classList.remove("held", "stalled");
+        void start(video);
+      } else {
+        held.add(video);
+        video.pause();
+        stage.classList.add("held");
+      }
+    });
+  }
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("figure .speed")) {
+    const figure = btn.closest("figure");
+    const stage = figure?.querySelector<HTMLElement>(".stage");
+    if (!stage) continue;
+    btn.addEventListener("click", () => {
+      const slow = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(slow));
+      const rate = slow ? 0.5 : 1;
+      stage.dataset.rate = String(rate);
+      for (const video of stage.querySelectorAll("video")) video.playbackRate = rate;
+    });
+  }
+
+  function muteAllExcept(keep: HTMLButtonElement) {
+    for (const other of document.querySelectorAll<HTMLButtonElement>("figure .mute")) {
+      if (other === keep || other.getAttribute("aria-pressed") !== "true") continue;
+      other.setAttribute("aria-pressed", "false");
+      for (const v of other.closest("figure")?.querySelectorAll("video") ?? []) v.muted = true;
+    }
+  }
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("figure .mute")) {
+    const figure = btn.closest("figure");
+    const stage = figure?.querySelector<HTMLElement>(".stage");
+    if (!stage) continue;
+    btn.addEventListener("click", () => {
+      const unmute = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(unmute));
+      if (unmute) muteAllExcept(btn);
+      const video = [...stage.querySelectorAll("video")].find((v) => shown(v));
+      if (!video) return;
+      arm(video);
+      video.muted = !unmute;
+      if (unmute) {
+        stage.classList.add("wanted");
+        held.delete(video);
+        stage.classList.remove("held", "stalled");
+        if (video.paused) void start(video);
+      }
+    });
+  }
+
+  const approach = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) {
+          near.add(target);
+          for (const video of target.querySelectorAll("video")) arm(video);
+        } else {
+          near.delete(target);
+        }
+      }
+    },
+    { rootMargin: "150% 0px" },
+  );
+  const watch = new IntersectionObserver(
+    (entries) => {
+      for (const { target, intersectionRatio } of entries) visible.set(target as HTMLVideoElement, intersectionRatio);
+      settle();
+    },
+    { threshold: [0, 0.1, 0.35, 0.7, 1] },
+  );
+  // Defer sibling tab posters until intent/scroll so hidden tabs never compete with LCP.
+  const warmGroupVideos = (target: Element) => {
+    for (const video of target.querySelectorAll<HTMLVideoElement>("video")) arm(video, true);
+  };
+  const warmGroup = (target: Element) => {
+    if (target.classList.contains("warmed")) return;
+    target.classList.add("warmed");
+    for (const img of target.querySelectorAll<HTMLImageElement>("picture.poster img, .stage > picture:not(.still) img")) {
+      img.loading = "eager";
+      img.removeAttribute("loading");
+      void img.decode?.().catch(() => {
+        // Best-effort preload; the browser decodes on paint if warming fails.
+      });
+    }
+    warmGroupVideos(target);
+  };
+  const warmMany = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        warmGroup(target);
+        warmMany.unobserve(target);
+      }
+    },
+    { rootMargin: "60% 0px" },
+  );
+
+  let intentObserved = false;
+  const startWarmOnIntent = () => {
+    if (intentObserved) return;
+    intentObserved = true;
+    for (const group of document.querySelectorAll(".screens.many")) warmMany.observe(group);
+  };
+
+  const startObserving = () => {
+    for (const stage of document.querySelectorAll(".stage:has(video)")) approach.observe(stage);
+    for (const video of document.querySelectorAll<HTMLVideoElement>(".stage video")) watch.observe(video);
+    for (const group of document.querySelectorAll(".screens.many")) {
+      const choose = group.querySelector(".choose");
+      const warm = () => warmGroup(group);
+      choose?.addEventListener("pointerdown", warm, { once: true, passive: true });
+      choose?.addEventListener("pointerenter", warm, { once: true, passive: true });
+      choose?.addEventListener("focusin", warm, { once: true });
+    }
+    addEventListener("scroll", startWarmOnIntent, { once: true, passive: true });
+    addEventListener("pointermove", startWarmOnIntent, { once: true, passive: true });
+  };
+  if (document.readyState === "complete") startObserving();
+  else addEventListener("load", startObserving, { once: true });
+
+  document.addEventListener("warm-media", (event) => {
+    const container = event.target as Element | null;
+    if (!container) return;
+    for (const video of container.querySelectorAll<HTMLVideoElement>("video")) arm(video, true);
+  });
+
+  const rearmAndSettle = () => {
+    syncManyInert();
+    requestAnimationFrame(() => {
+      for (const stage of near) for (const video of stage.querySelectorAll("video")) arm(video);
+      for (const video of document.querySelectorAll<HTMLVideoElement>(".stage video")) {
+        if (!shown(video)) {
+          visible.set(video, 0);
+          if (!video.paused) video.pause();
+          continue;
+        }
+        const rect = video.getBoundingClientRect();
+        const overlap = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0));
+        visible.set(video, rect.height > 0 ? overlap / rect.height : 0);
+      }
+      settle();
+    });
+  };
+  darkScheme.addEventListener("change", rearmAndSettle);
+  document.addEventListener("change", rearmAndSettle);
+  addEventListener("pageshow", (event) => {
+    if (event.persisted) settle();
+  });
+</script>

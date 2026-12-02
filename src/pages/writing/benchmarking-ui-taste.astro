@@ -1,0 +1,545 @@
+---
+import { Picture } from "astro:assets";
+import shopAfter from "../../assets/work/kontena/shop-after.png";
+import shopBefore from "../../assets/work/kontena/shop-before.png";
+import shopR0 from "../../assets/work/kontena/shop-r0.png";
+import Article from "../../components/article.astro";
+import CodeBlock from "../../components/code-block.astro";
+
+const kobiPoint = `<ellipse class="k-shadow" cx="120" cy="264" rx="58" ry="5" fill="#2A1A10" opacity=".13" stroke="none"/><g class="k-art"><g class="k-body"><path d="M120 140C101 140 89 153 85 178C81 202 75 224 84 238C91 249 105 253 120 253C135 253 149 249 156 238C165 224 159 202 155 178C151 153 139 140 120 140Z" fill="#D38B4B"/><ellipse cx="120" cy="214" rx="24.5" ry="27" fill="#FBE7CB" stroke="none"/></g><g class="k-feet"><ellipse cx="98" cy="252" rx="18" ry="10.5" fill="#C57E40"/><path class="k-fine" d="M92.42 256.4v5M103.58 256.4v5" fill="none" stroke-width="2.4"/><ellipse cx="142" cy="252" rx="18" ry="10.5" fill="#C57E40"/><path class="k-fine" d="M136.42 256.4v5M147.58 256.4v5" fill="none" stroke-width="2.4"/></g><g class="k-arm"><path d="M90 168Q75 188 78 213" fill="none" stroke-width="24.4"/><path d="M94 162.3L90 168Q75 188 78 213" fill="none" stroke="#D38B4B" stroke-width="18"/><circle cx="78" cy="214" r="11" fill="#C57E40"/><path class="k-fine" transform="translate(78 214) rotate(-6.84)" d="M-3.63 3.96V9.46M3.63 3.96V9.46" fill="none" stroke-width="2.4"/></g><g class="k-arm"><path d="M150 168Q166 188 188 168" fill="none" stroke-width="24.4"/><path d="M146 162.3L150 168Q166 188 188 168" fill="none" stroke="#D38B4B" stroke-width="18"/><circle cx="188" cy="168" r="0.1" fill="#C57E40"/></g><g class="k-arm k-point" transform="translate(187 168) rotate(-20)"><path d="M-6-10.500L17-10.200A4.500 4.500 0 0 1 17-1.200L10-1.200C14 0 14.500 6.500 9.500 9.800C5 12-3 11.500-6 10.500C-12.500 8-12.500-8-6-10.500Z" fill="#C57E40"/><path class="k-fine" d="M9.300 2.900h-5M8.300 6.700h-4.400" fill="none" stroke-width="2.4"/></g><path class="k-scarf" d="M93 148q27 17 54 0l-1 13q-9 6-17 8l-9 15-9-15q-9-2-17-8z" fill="#1FA35B"/><g class="k-head" transform="translate(120 106) rotate(4)"><g class="k-ear"><circle cx="-36" cy="-34" r="16" fill="#D38B4B"/><circle cx="-36" cy="-33" r="7.5" fill="#F6C197" stroke="none"/></g><g class="k-ear"><circle cx="36" cy="-34" r="16" fill="#D38B4B"/><circle cx="36" cy="-33" r="7.5" fill="#F6C197" stroke="none"/></g><path d="M0-44c30 0 50 19 50 46 0 26-22 42-50 42S-50 28-50 2c0-27 20-46 50-46z" fill="#D38B4B"/><g stroke="none"><ellipse cx="-36" cy="17" rx="8" ry="5" fill="#F58E6B" opacity=".55"/><ellipse cx="36" cy="17" rx="8" ry="5" fill="#F58E6B" opacity=".55"/><ellipse cy="20" rx="22" ry="16.5" fill="#FBE7CB"/><path d="M-9 10q9-5 18 0-1 8-9 9-8-1-9-9z" fill="#2A1A10"/><ellipse cx="-3.5" cy="10.5" rx="2.8" ry="1.2" fill="#fff" opacity=".4"/></g><g class="k-open" stroke-width="2.4"><path d="M-9 23q9 3.5 18 0-1 11-9 11t-9-11z" fill="#5A1F1A"/><path d="M-4.5 31q4.5-3 9 0-2 3-4.5 3t-4.5-3z" fill="#FF8E9E" stroke="none"/></g><g class="k-brows" fill="none" stroke-width="2.6"><path d="M-27 -16q7 -4.5 13 -1.5"/><path d="M14 -17.5q6 -3 13 1.5"/></g><g class="k-eyes" stroke="none"><g class="k-look"><ellipse cx="-16.5" cy="0" rx="5.2" ry="6.3" fill="#2A1A10"/><circle cx="-14.7" cy="-2.5" r="1.9" fill="#fff"/><ellipse cx="23.5" cy="0" rx="5.2" ry="6.3" fill="#2A1A10"/><circle cx="25.3" cy="-2.5" r="1.9" fill="#fff"/></g></g></g></g>`;
+
+const auditorSnippet = `// 1. SVG part rotated about the wrong origin (Kobi's paw on his belly)
+if (origin !== "0px 0px" && origin !== "0px 0px 0px") {
+  out.add(\`drawing part turned about \${origin}: \${name(el)}\`);
+}
+
+// 2. Text sitting closer than 9px under a card or button drop shadow
+if (overlap > 0 && gap > -drop - 1 && gap < 9) {
+  const snippet = line.text.slice(0, 40);
+  out.add(\`\${Math.round(gap)}px under \${name(el)}: "\${snippet}"\`);
+}
+
+// 3. A button beside a text field that drifts off its bottom edge
+if (beside && Math.abs(b.bottom - f.bottom) > 2) {
+  const diff = Math.round(f.bottom - b.bottom);
+  out.add(\`"\${words(button)}" ends \${diff}px off its field\`);
+}`;
+---
+
+<Article
+  title="Benchmarking UI taste"
+  subtitle="Scoring a mobile app's design with AI reviewers, and turning what stuck into code"
+  description="Scoring a mobile app's design with AI reviewers, where the loop drifted, what screenshots missed, and turning what stuck into automated tests."
+  date="November 2026"
+  project={{ href: "/work/kontena", label: "Kontena" }}
+>
+  <p>
+    Most people treat UI design and product taste as the one part of software coding agents can't
+    touch. Code has compilers and test suites, while taste feels like pure vibe. Either a model has
+    an eye for it or it doesn't, and most of the time it doesn't.
+  </p>
+  <p>
+    Then I watched Theo Browne's{" "}
+    <a href="https://www.youtube.com/watch?v=xq0eB8vxeqk">Agents Sucked At UI (Until Today)</a>{" "}
+    about hill-climbing T3 Code's interface. His point stuck with me: even something that looks
+    subjective, like layout hierarchy or visual polish, responds to a verification loop if you shape
+    it into one. Hand a panel of models real screenshots, anchor them against apps people already
+    admire, fix what they converge on, and repeat.
+  </p>
+  <p>
+    Sixteen minutes after capturing the first screens of <a href="/work/kontena">Kontena</a>, a
+    mobile web app I built for young mobile-data sellers in Ghana, I set up the same loop.
+  </p>
+  <p>
+    Day one of the app had been plain Tailwind boxes and a price grid. On day two I designed an
+    actual brand for it: bold dark outlines, solid offset shadows, a striped awning across the top
+    of every screen, warm paper surfaces, and a bear mascot named Kobi. It already looked miles
+    ahead of day one.
+  </p>
+
+  <figure class="art-trio">
+    <div class="art-trio-tabs" role="radiogroup" aria-label="Shop progression stage">
+      <label><input type="radio" name="shop-stage" value="day1" />Day 1</label>
+      <label><input type="radio" name="shop-stage" value="r0" checked />Round 0 (5.8)</label>
+      <label><input type="radio" name="shop-stage" value="after" />After (7.6)</label>
+    </div>
+    <div class="art-trio-grid">
+      <div class="art-trio-card" data-stage="day1">
+        <div class="art-trio-frame shadowed">
+          <Picture
+            src={shopBefore}
+            formats={["avif", "webp"]}
+            widths={[220, 440]}
+            sizes="(max-width: 560px) 82vw, 192px"
+            alt="Day 1 Kontena shop built with stock Tailwind boxes and plain grey borders."
+          />
+        </div>
+        <div class="art-trio-cap">
+          <strong>Day 1</strong>Stock Tailwind boxes
+        </div>
+      </div>
+      <div class="art-trio-card" data-stage="r0">
+        <div class="art-trio-frame shadowed">
+          <Picture
+            src={shopR0}
+            formats={["avif", "webp"]}
+            widths={[220, 440]}
+            sizes="(max-width: 560px) 82vw, 192px"
+            alt="Round 0 branded Kontena shop with an orphan 10GB tile on row two, a dashed MoMo box, and a double-stacked Pay button cut off by the bottom fold."
+          />
+        </div>
+        <div class="art-trio-cap">
+          <strong>Round 0 · 5.7–6.1</strong>Orphan tile, stacked Pay cut off
+        </div>
+      </div>
+      <div class="art-trio-card" data-stage="after">
+        <div class="art-trio-frame shadowed">
+          <Picture
+            src={shopAfter}
+            formats={["avif", "webp"]}
+            widths={[220, 440]}
+            sizes="(max-width: 560px) 82vw, 192px"
+            alt="Post-climb Kontena shop with a balanced 2x2 bundle grid, solid tap shadows, honest delivery line, and a single Pay with MoMo button cleanly above the fold."
+          />
+        </div>
+        <div class="art-trio-cap">
+          <strong>After climb · 7.6</strong>2×2 grid, single Pay above fold
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      The buyer shop across three checkpoints: plain Tailwind on day one, the first branded build at
+      Round 0 (18 Nov, scored 5.7–6.1), and the settled screen after the climbs.
+    </figcaption>
+  </figure>
+
+  <h2>The humbling baseline</h2>
+  <p>
+    I gave two Claude models and Gemini the exact same brief and a fixed set of phone screenshots
+    (<code>390 px</code> and <code>360 px</code> wide, light and dark). Each reviewer scored nine
+    categories from 1 to 10 (hierarchy, space, noise, type, colour, consistency, copy, ergonomics,
+    and brand) against reference apps scored on the same rubric: Cash App for money clarity,
+    Duolingo for a mascot done well, Gumroad for bold outlines done cleanly, and three existing
+    local mobile-data shops.
+  </p>
+  <p>Two rules went in before Round 0:</p>
+  <ul>
+    <li>Reviewers never learned the target score, because telling them skews ratings.</li>
+    <li>
+      Fixed brand choices (bold outlines, offset shadows, the awning, and Kobi) were judged on
+      execution, never on whether they should exist.
+    </li>
+  </ul>
+  <p>
+    Cash App averaged <code>8.8–8.9</code>, Duolingo <code>8.1–8.6</code>, and Gumroad{" "}
+    <code>7.9–8.3</code>. Kontena came back at <strong>5.7 to 6.1</strong>, behind one of the
+    existing local shops (<code>6.0–6.4</code>).
+  </p>
+
+  <h2>Garbage captures get scored as design flaws</h2>
+  <p>
+    Before touching a single component, Round 0 showed that if your screenshot harness lies, the
+    panel will hill-climb fake bugs:
+  </p>
+  <ul>
+    <li>
+      Both reviewers flagged a "15-pixel gap on the right" on every screen. That was headless
+      Chrome's desktop scrollbar, which never ships on a phone.
+    </li>
+    <li>
+      They called the body font "generic Arial." Headless Linux didn't have Android's Roboto
+      installed, so it had fallen back to DejaVu Sans.
+    </li>
+    <li>
+      Later, when the screenshot gallery grew, Chrome's full-page capture quietly re-laid out the
+      page at <code>1×1</code> before snapping, catching CSS transitions mid-ease as "gaps and faded
+      edges." Kobi got caught mid-blink, and scripted clicks left desktop keyboard focus rings
+      nobody sees on touch.
+    </li>
+  </ul>
+  <p>
+    Once the capture script hid the scrollbar, rendered in Roboto, held Kobi's eyes open, and
+    cleared focus before each shot, the scores started reflecting the real app.
+  </p>
+
+  <h2>Climbing the hill, then hitting drift</h2>
+  <p>
+    Rounds 1 through 6 genuinely worked. After each round, I fixed only what multiple reviewers
+    converged on, then re-shot the same screens:
+  </p>
+  <ul>
+    <li>Checkout collapsed into one clear primary action instead of competing buttons.</li>
+    <li>Five inconsistent container styles dropped to three.</li>
+    <li>
+      The seller dashboard stopped trying to be a settings page and became "today's shop," moving
+      appearance controls onto their own screen.
+    </li>
+    <li>Price rows stopped wrapping awkwardly at <code>360 px</code>.</li>
+    <li>
+      When reviewers kept converging on giving the orange primary button the same dark outline and
+      offset shadow as the rest of the brand, I dropped my earlier preference and went with their
+      consensus.
+    </li>
+  </ul>
+  <p>
+    By Round 6, scores had climbed from <strong>5.7–6.1</strong> to <strong>7.2–7.6</strong>.
+  </p>
+
+  <figure class="art-chart">
+    <div class="art-chart-box art-surface">
+      <svg
+        viewBox="0 0 560 258"
+        role="img"
+        aria-label="Line chart of Kontena's 10-round UI review climb across two Claude models and Gemini: starting at 5.7 to 6.1 in Round 0 (below a local reference shop at 6.2), climbing to 7.2 to 7.6 by Round 6, dipping in Round 7 when 55 edge-case states were added, and diverging in Rounds 9 and 10 as one Claude model dropped to 6.9 on hallucinated gaps while Gemini drifted up to 8.2."
+      >
+        <rect x="366" y="24" width="60" height="170" rx="4" fill="var(--tile-lit)" />
+        <text x="396" y="186" text-anchor="middle" font-size="10" fill="var(--muted)">drift</text>
+
+        <line x1="42" y1="24" x2="430" y2="24" stroke="var(--edge)" stroke-width="1" />
+        <line x1="42" y1="58" x2="430" y2="58" stroke="var(--edge)" stroke-width="1" />
+        <line x1="42" y1="92" x2="430" y2="92" stroke="var(--edge)" stroke-width="1" />
+        <line x1="42" y1="126" x2="430" y2="126" stroke="var(--edge)" stroke-width="1" />
+        <line x1="42" y1="160" x2="430" y2="160" stroke="var(--edge)" stroke-width="1" />
+        <line x1="42" y1="194" x2="430" y2="194" stroke="var(--edge)" stroke-width="1" />
+
+        <line x1="42" y1="29" x2="430" y2="29" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4" opacity="0.55" />
+        <line x1="42" y1="46" x2="430" y2="46" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4" opacity="0.55" />
+        <line x1="42" y1="55" x2="430" y2="55" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4" opacity="0.55" />
+        <line x1="42" y1="119" x2="430" y2="119" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4" opacity="0.65" />
+
+        <line x1="306" y1="24" x2="306" y2="194" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3" opacity="0.6" />
+        <text x="306" y="16" text-anchor="middle" font-size="10" fill="var(--muted)">+55 states</text>
+
+        <text x="34" y="28" text-anchor="end" font-size="11" fill="var(--muted)">9</text>
+        <text x="34" y="62" text-anchor="end" font-size="11" fill="var(--muted)">8</text>
+        <text x="34" y="96" text-anchor="end" font-size="11" fill="var(--muted)">7</text>
+        <text x="34" y="130" text-anchor="end" font-size="11" fill="var(--muted)">6</text>
+        <text x="34" y="164" text-anchor="end" font-size="11" fill="var(--muted)">5</text>
+        <text x="34" y="198" text-anchor="end" font-size="11" fill="var(--muted)">4</text>
+
+        <text x="438" y="32" font-size="10.5" fill="var(--muted)">Cash App · 8.9</text>
+        <text x="438" y="48" font-size="10.5" fill="var(--muted)">Duolingo · 8.4</text>
+        <text x="438" y="61" font-size="10.5" fill="var(--muted)">Gumroad · 8.1</text>
+        <text x="438" y="123" font-size="10.5" fill="var(--muted)">Local shop · 6.2</text>
+
+        <polyline
+          fill="none"
+          stroke="var(--muted)"
+          stroke-width="1.8"
+          stroke-dasharray="2.5 3.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          points="61,136 96,126 131,106 166,82 201,85 236,89 271,82 306,82 341,85 376,95 411,51"
+        />
+        <polyline
+          fill="none"
+          stroke="var(--ink)"
+          stroke-width="1.8"
+          stroke-dasharray="5 3.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          opacity="0.72"
+          points="61,136 96,106 131,102 166,85 201,85 236,85 271,85 306,92 341,102 376,99"
+        />
+        <polyline
+          fill="none"
+          stroke="var(--ink)"
+          stroke-width="2.2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          points="61,123 96,112 131,92 166,85 201,82 236,72 271,72 306,78 341,72 376,68 411,95"
+        />
+
+        <circle cx="61" cy="123" r="3.5" fill="var(--ink)" />
+        <circle cx="271" cy="72" r="3.5" fill="var(--ink)" />
+        <circle cx="306" cy="78" r="3.5" fill="var(--ink)" />
+        <circle cx="376" cy="68" r="3.5" fill="var(--ink)" />
+        <circle cx="411" cy="95" r="3.5" fill="var(--ink)" />
+        <circle cx="411" cy="51" r="3.5" fill="var(--muted)" />
+
+        <text x="61" y="114" text-anchor="middle" font-size="10.5" font-weight="650" fill="var(--ink)">6.1</text>
+        <text x="271" y="63" text-anchor="middle" font-size="10.5" font-weight="650" fill="var(--ink)">7.6</text>
+        <text x="411" y="111" text-anchor="middle" font-size="10.5" font-weight="650" fill="var(--ink)">6.9</text>
+        <text x="411" y="43" text-anchor="middle" font-size="10.5" font-weight="650" fill="var(--muted)">8.2</text>
+
+        <text x="61" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R0</text>
+        <text x="96" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R1</text>
+        <text x="131" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R2</text>
+        <text x="166" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R3</text>
+        <text x="201" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R4</text>
+        <text x="236" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R5</text>
+        <text x="271" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R6</text>
+        <text x="306" y="212" text-anchor="middle" font-size="10.5" fill="var(--ink)">R7</text>
+        <text x="341" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R8</text>
+        <text x="376" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R9</text>
+        <text x="411" y="212" text-anchor="middle" font-size="10.5" fill="var(--muted)">R10</text>
+
+        <line x1="60" y1="238" x2="82" y2="238" stroke="var(--ink)" stroke-width="2.2" />
+        <text x="88" y="242" font-size="11" fill="var(--ink)">Claude (model A)</text>
+        <line x1="204" y1="238" x2="226" y2="238" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="5 3.5" opacity="0.72" />
+        <text x="232" y="242" font-size="11" fill="var(--ink)">Claude (model B)</text>
+        <line x1="348" y1="238" x2="370" y2="238" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="2.5 3.5" />
+        <text x="376" y="242" font-size="11" fill="var(--muted)">Gemini</text>
+      </svg>
+    </div>
+    <figcaption>
+      Ten rounds of single-screen scoring (18 Nov). Real gains landed in Rounds 1–6, Round 7 widened
+      the set to 55 edge-case states, and Rounds 9–10 diverged into reversed decisions and
+      hallucinated gaps (Claude model B skipped Round 10 on budget).
+    </figcaption>
+  </figure>
+
+  <p>
+    In Round 7, I expanded the capture set from the happy path to <strong>55 screens</strong>{" "}
+    covering uncommon states: errors, slow waits, wrong networks, offline banners, and paused or
+    unopened shops. Scores dropped straight away (<code>7.0–7.4</code>) as real edge cases surfaced,
+    including five competing notice styles, doubled Share buttons on empty dashboards, and wording
+    like <em>"register this number"</em> that Ghanaian buyers misread as SIM registration.
+  </p>
+  <p>
+    By Rounds 9 and 10, the climb hit the drift wall Theo warned about. One reviewer started
+    reversing settled decisions, asking again for a washed-orange disabled Pay button both models
+    had explicitly rejected rounds earlier. Another dropped its score over spacing gaps that didn't
+    exist on the live page (<code>"110 px"</code> that measured <code>44 px</code>, and{" "}
+    <code>"60 px"</code> that measured <code>8 px</code>). Meanwhile the third model had drifted
+    upward to <code>8.2</code> while mostly repeating the other two after the early rounds.
+  </p>
+  <p>
+    That was the ceiling for single-screen craft reviews. Pushing further meant paying to chase
+    noise.
+  </p>
+
+  <h2>Climbing for seller success, not just pixels</h2>
+  <p>
+    Visual polish only gets a product partway there. Kontena only works if a new seller actually
+    opens a shop and makes a first sale, so the next climbs stopped scoring isolated screens and
+    started scoring whole user journeys: every screen in order, plus the outbound SMS messages,
+    WhatsApp share captions, and link previews sent outside the browser.
+  </p>
+  <p>
+    Reviewers walked the flow in character as a 17-year-old girl in Kumasi on a cheap Android with
+    little data, a 22-year-old who already resells data elsewhere, a mother receiving an approval
+    SMS, and a 19-year-old on an iPhone.
+  </p>
+  <p>
+    For the onboarding climb, I set a stop rule before Round 1: stop automatically if two rounds in
+    a row raise the panel average by less than <code>0.3</code>. Rounds went{" "}
+    <strong>6.83 → 7.07 (+0.24) → 7.15 (+0.08)</strong>, cutting a new seller's path from home page
+    to first share from <strong>16–17 taps down to 10–12</strong>, and stopped cleanly at Round 2
+    (sitting between Linktree's <code>6.6–7.5</code> and Duolingo's <code>7.8–8.0</code>, well ahead
+    of Gumroad and the local reference shop).
+  </p>
+  <p>Scoring journeys caught product and cultural leaks that static UI reviews never saw:</p>
+  <ul>
+    <li>
+      <strong>Scam-shaped copy:</strong> The parent approval SMS paired "MoMo" with a link from an
+      unknown sender without naming the child, which read like a mobile-money scam. Calling refunds
+      a <em>"reversal"</em> hit the exact phrasing of Ghana's best-known MoMo scam, so every refund
+      line became <em>"your money comes back automatically."</em>
+    </li>
+    <li>
+      <strong>Wrong register for elders:</strong> The default WhatsApp share caption opened with{" "}
+      <em>"Chale…"</em>, which works with friends but reads as rude to the aunties and church elders
+      the guide tells sellers to message first. Shares split into two voices: one for friends, one
+      for elders.
+    </li>
+    <li>
+      <strong>Unreachable links:</strong> Links drawn inside a WhatsApp Status image aren't
+      tappable, so the first share split into two clear moves: post the price poster, then post the
+      link.
+    </li>
+    <li>
+      <strong>Safety and local phrasing:</strong> When a parent turned down an under-18 seller, the
+      app initially offered <em>"Ask another adult."</em> One reviewer caught that this helped a
+      minor route around a parent's refusal, so it changed to <em>"another parent or guardian."</em>{" "}
+      And <em>"It takes a minute"</em> was banned outright because in Ghana it reads as{" "}
+      <em>"it takes a while."</em>
+    </li>
+  </ul>
+  <p>
+    Because the first journey brief left out visual craft on purpose, the new screens it added
+    shipped with misaligned Save buttons and text crowding card shadows until I spotted them myself.
+  </p>
+
+  <h2>What panels and screenshots still miss</h2>
+  <p>
+    Even with reviewers from two model families, three whole classes of bugs slipped straight past
+    screenshot rounds:
+  </p>
+
+  <div class="art-table-wrap art-surface">
+    <table class="art-table">
+      <thead>
+        <tr>
+          <th scope="col">Check layer</th>
+          <th scope="col">What it caught</th>
+          <th scope="col">What slipped past</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Static screen panel</td>
+          <td>Hierarchy, competing buttons, card noise, wrapped price rows</td>
+          <td>End-to-end flow leaks, motion bugs, SVG part drift</td>
+        </tr>
+        <tr>
+          <td>Journey personas</td>
+          <td>Scam-shaped SMS, elder register, minor refusal loop, tap bloat</td>
+          <td>Visual craft slips on newly added screens</td>
+        </tr>
+        <tr>
+          <td>30 fps motion sheets</td>
+          <td>2-frame shadow easing, 1-frame stale form close, clipped boxes</td>
+          <td>Underlying code duplication across fix rounds</td>
+        </tr>
+        <tr>
+          <td>Build tests &amp; DOM auditor</td>
+          <td>Contrast, 44 px targets, shadow gaps, SVG origin, settled words</td>
+          <td>Whether a flow feels warm or worth sharing</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ul>
+    <li>
+      <strong>Obvious drawing bugs:</strong> Kobi needed dedicated consistency passes to pin down
+      his appearance and behavior across screens (tracking the caret in phone fields,{" "}
+      <a href="/work/kontena#kobi">covering his eyes on sign-in codes</a>, acting as helper rather
+      than seller). Even after those passes,{" "}
+      <strong>
+        seven reviewers looked straight past Kobi's pointing paw floating loose on his belly
+      </strong>{" "}
+      from an SVG <code>transform-origin</code> bug.
+    </li>
+  </ul>
+
+  <figure class="art-kobi-pair">
+    <div class="art-kobi-grid">
+      <div class="art-kobi-card">
+        <div class="art-kobi-stage art-kobi-broken shadowed">
+          <svg
+            viewBox="0 0 240 270"
+            role="img"
+            aria-label="Kobi with the transform-origin CSS bug: his pointing paw rotates around his feet and drops loose onto his belly, and his head tilts slightly off his neck."
+          >
+            <g stroke="#2A1A10" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" set:html={kobiPoint} />
+          </svg>
+        </div>
+        <div class="art-kobi-label">
+          <strong>Broken</strong>Origin on each SVG part
+        </div>
+      </div>
+      <div class="art-kobi-card">
+        <div class="art-kobi-stage art-kobi-fixed shadowed">
+          <svg
+            viewBox="0 0 240 270"
+            role="img"
+            aria-label="Fixed Kobi drawing: transform-origin applied to the whole drawing so the pointing paw sits cleanly on the end of his arm."
+          >
+            <g stroke="#2A1A10" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" set:html={kobiPoint} />
+          </svg>
+        </div>
+        <div class="art-kobi-label">
+          <strong>Fixed</strong>Origin on whole drawing
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      Reproduced live from the same CSS bug: setting <code>transform-origin: 120px 262px</code> on
+      each SVG child instead of the outer group rotated Kobi's already-transformed pointing paw
+      around his feet and dropped it onto his belly.
+    </figcaption>
+  </figure>
+
+  <ul>
+    <li>
+      <strong>Motion:</strong> Screenshots can't see frames between states. Recording 30 fps video
+      takes (<code>39</code> clips) and reading deduplicated frame contact sheets exposed a button
+      changing color instantly while easing its shadow for two frames, and a form closing onto stale
+      data for one frame before the new query settled. Seeing those frames led me to delete the
+      height-easing engine altogether so layout changes happen cleanly at once.
+    </li>
+    <li>
+      <strong>Structural drift:</strong> Fixing dozens of review findings across rounds, each fix
+      locally reasonable, slowly made the codebase lose its grip. Five rounds of motion fixes left
+      two height engines, duplicated timings, and ad-hoc image decoding. Earlier UI passes left the
+      same honey-tinted notice written by hand without its outline on one screen and waiting buttons
+      styled two different ways. After enough fix rounds, you have to stop the loop, look at the
+      whole diff as one system, and consolidate the patches back into one design.
+    </li>
+  </ul>
+
+  <h2>Turning taste into automated tests</h2>
+  <p>
+    The review panel took Kontena's screens from <code>5.7</code> to <code>7.6</code> and cut
+    onboarding from <code>17</code> taps to <code>10</code>, confirming Theo's thesis on a real
+    product. What made those gains actually stick was turning everything the climbs settled into
+    automated checks that fail the build before any model or human ever looks at a screen:
+  </p>
+  <ul>
+    <li>
+      <strong>Structural UI tests (13 rules):</strong> Every screen uses the same awning and notice
+      components. No loading skeletons, no toasts, and no <code>100vh</code> or <code>h-screen</code>{" "}
+      (which break installed iPhone web apps). Busy buttons never fade their text, only{" "}
+      <code>:active</code> presses ease, and every form and waiting button lives in one shared
+      component.
+    </li>
+    <li>
+      <strong>Settled-word copy checks:</strong> Enforcing product terminology in CI so settled
+      phrasing doesn't drift back ("profit" instead of "earnings" or "payout", "deducted" instead of
+      "charged", "ready for MTN data" instead of "register this number", no "it takes a minute", and
+      no colons or em-dashes joining two thoughts in UI copy).
+    </li>
+    <li>
+      <strong>A DOM and pixel auditor across all 169 gallery screens:</strong> After stopping a
+      review because I caught a broken poster and cramped spacing myself, I moved every mechanical
+      check into code run on every captured screen. It measures WCAG AA contrast (converting{" "}
+      <code>oklch</code> through a canvas and multiplying ancestor opacity), 44 px tap targets,
+      shadow clearance under cards (<code>&lt; 9 px</code>), field-and-button bottom alignment (
+      <code>&gt; 2 px</code>), text running past its box, wrapped button labels, SVG{" "}
+      <code>transform-origin</code> drift (for Kobi's paw), one orange CTA per screen, errors placed
+      below their button, and DOM movement caught mid-screenshot.
+    </li>
+  </ul>
+
+  <CodeBlock
+    label="DOM auditor · runs on all 169 screens before review"
+    lang="js"
+    langLabel="JS"
+    code={auditorSnippet}
+  />
+
+  <div class="art-stats">
+    <div class="art-stat art-surface">
+      <div class="art-stat-val">5.7 → 7.6</div>
+      <div class="art-stat-label">Screen climb across Rounds 0–6 before drift</div>
+    </div>
+    <div class="art-stat art-surface">
+      <div class="art-stat-val">17 → 10</div>
+      <div class="art-stat-label">Taps from home page to first share</div>
+    </div>
+    <div class="art-stat art-surface">
+      <div class="art-stat-val">169</div>
+      <div class="art-stat-label">Gallery screens audited in code every run</div>
+    </div>
+    <div class="art-stat art-surface">
+      <div class="art-stat-val">0 flags</div>
+      <div class="art-stat-label">Required from the DOM auditor before review</div>
+    </div>
+  </div>
+
+  <p>
+    Now the review loop runs in reverse order from where it started. First the build tests and DOM
+    auditor have to clear all 169 screens with zero unexpected flags. Only then do fresh reviewers
+    from two model families inspect the changed cards and motion clips. I only look once both layers
+    have already caught every mechanical slip.
+  </p>
+  <p>
+    Watching Theo's video made the idea plausible. Seeing it play out on Kontena turned it into a
+    permanent part of how I build, enough that I packaged the loop into a reusable review-panel
+    workflow for other projects. You can't write a unit test for whether a product feels alive, but
+    you can climb toward it with a panel, stop when the scores start drifting, and lock almost
+    everything you discovered into tests so the app never slides back down the hill.
+  </p>
+</Article>

@@ -1,0 +1,162 @@
+---
+import Article from "../../components/article.astro";
+import Dictation from "../../components/dictation.astro";
+import Media from "../../components/media.astro";
+---
+
+<Article
+  title="I reluctantly ragecoded my own dictation app"
+  subtitle="Leaving Superwhisper and falling down an audio rabbit hole"
+  description="I figured I'd grab one, download a free local model and get back to work. That's not what happened."
+  date="November 2026"
+  project={{ href: "/work/groqdictate", label: "GroqDictate" }}
+  link={{ href: "https://github.com/emmanuelchucks/GroqDictate", label: "GitHub" }}
+>
+  <p>
+    I talk to coding agents all day now. At some point typing everything out started feeling like
+    the slowest part of my job, so I went looking for a dictation app. I figured I'd grab one,
+    download a free local model and get back to work. That's not what happened.
+  </p>
+  <p>
+    Superwhisper was the first one I liked. It's polished and it felt right to use, I won't lie.
+    The trouble was my transcripts kept coming back wrong, and I was sure a bigger Whisper model
+    would fix that. Back then running a bigger model on my own Mac needed Pro, bundled with a pile
+    of features I had no use for. Having the one thing I wanted locked inside a subscription for
+    everything else annoyed me more than the price did. (They've since made all their Whisper
+    models free, to be fair to them.)
+  </p>
+  <p>
+    So I tried VoiceInk and Spokenly, which let you bring whatever local model you like. Both
+    looked so obviously AI-generated that I couldn't stand having them open, never mind using them
+    every day. On top of that, every one of these apps sells local transcription like it's the big
+    feature. I get why, people want their voice to stay on their machine. On my Mac though, running
+    a model locally just slowed everything else down, and I'd rather send the audio somewhere fast
+    and get the text back.
+  </p>
+  <p>
+    I'd just started working with agents properly. Dictation was obviously the way to talk to them,
+    and here I was hopping between apps instead of doing actual work. That's the rage in the title.
+  </p>
+
+  <h2>From a terminal script to a 3 MB Mac app</h2>
+  <p>
+    The app itself wasn't really my idea. One night I asked Claude how Superwhisper works and what
+    was so complicated about it that they could charge what they charge. Somewhere in that
+    conversation it pointed out that the same Whisper models sit on Groq's API, fast, and free for
+    anything I'd ever use them for.
+  </p>
+  <p>
+    So it wrote me a script: record my voice, send it to Groq, print the text. It worked, and I
+    knew straight away I was never going to type a command in a terminal every time I wanted to say
+    something. An hour or two later it was a Mac app. Press the right Command key, talk, press it
+    again, and the text shows up wherever your cursor was. I borrowed the key from Superwhisper,
+    since they'd got that part right.
+  </p>
+  <p>
+    I fell in love with it straight away. It did one thing and almost nothing else, which was all I
+    wanted. My first commit landed at 1:28 in the morning and I was still at it past 4. That same
+    night I swapped out ffmpeg for macOS's built-in <code>afconvert</code>, dropping memory from
+    26.5 MB to 13.7 MB with zero third-party dependencies. The app is still 3 MB, the mic switches
+    off between dictations so macOS's orange dot isn't stuck in the menu bar all day, and zero data
+    retention in Groq's dashboard gave me as much privacy as I needed.
+  </p>
+
+  <div class="article-demo">
+    <Dictation />
+  </div>
+
+  <h2>The accuracy rabbit hole</h2>
+  <p>
+    My transcripts still weren't right, and I was still sure I could fix them in software.
+    Everything I tried came with its own new problem:
+  </p>
+  <ul>
+    <li>
+      I switched to OpenAI's transcription one morning and was back on Groq by the evening.
+    </li>
+    <li>
+      An agent ran the same recordings across a few services; ElevenLabs won on accuracy, then
+      burned through a month of credits in about a day.
+    </li>
+    <li>
+      Whisper kept hearing "Thank you" in silence, so I filtered that out and trimmed leading and
+      trailing silence, which started eating my quiet first and last words.
+    </li>
+    <li>
+      One stretch of bad recognition turned out to be my own 2x default gain setting clipping the
+      audio.
+    </li>
+  </ul>
+  <p>
+    It was months before an agent helped me see the real cause. I'd been dictating into a Bluetooth
+    earpiece with a built-in mic the whole time, and Bluetooth mics only send a narrow 8 kHz slice
+    of your voice. No model was going to fix that, including the bigger one I'd wanted to pay for
+    in the first place. I'd been trying to solve a hardware problem with software. And the funny
+    part is the agents I was talking to had been understanding me fine all along.
+  </p>
+
+  <h2>Moving to the iPhone</h2>
+  <p>
+    For a while I dictated on my phone through an iOS Shortcut that sent text to a terminal on my
+    server. It was fine until a trip where I used it all day. A call came in and wiped the
+    recording. My iPhone locks itself after a minute, so either the recording died with it or I was
+    fumbling to unlock the phone just to stop it. I ended up keeping a finger on the screen while I
+    talked, moving it slightly so the phone wouldn't fall asleep. That's when I started complaining
+    to an agent.
+  </p>
+  <p>
+    I really didn't want to build an iPhone app. It felt like too much work. Then Codex took my list
+    of complaints and its first version did the same thing Claude's Mac app had done to me: it just
+    worked, and I wanted to see it through. It keeps recording with the screen off, saves audio in
+    five-minute parts so a call only closes the current part, holds onto audio if signal drops, and
+    copies finished text straight to Universal Clipboard so it's already on my Mac too.
+  </p>
+  <p>Long recordings turned up three weird iOS bugs I hadn't expected:</p>
+  <ul>
+    <li>
+      If the screen locked right when a five-minute part rolled over, iOS refused to start a second
+      recorder in the background. The fix was keeping one continuous audio stream running and
+      slicing parts off it instead.
+    </li>
+    <li>
+      Whenever I paused to think, Whisper invented "Thank you for watching". Now the phone checks
+      each stretch for an actual voice on the CPU with Silero before sending anything, and re-sends
+      chunks where Whisper drops words anyway.
+    </li>
+    <li>
+      iOS 18 silently dropped clipboard writes whenever transcription finished in the background,
+      while still bumping the clipboard's change counter so the app swore it had copied. Now it
+      waits until the app returns to the front, or sends a notification that copies the text when I
+      tap it.
+    </li>
+  </ul>
+
+  <div class="article-demo">
+    <Media
+      clip="groqdictate-retry"
+      caption="A long recording split into parts, with a failed part retrying once signal returns"
+      alt="A recording made offline in GroqDictate on iPhone shows its first part transcribed and the second marked for retry. Tapping Retry transcription fills in the missing text."
+    />
+  </div>
+
+  <h2>Where it landed</h2>
+  <p>
+    These days I barely open the Mac app. I dictate on my phone even at my desk and paste on the
+    Mac. The phone's mic is miles better than that earpiece, and having a history of past
+    recordings I can go back and copy again turned out to be genuinely useful.
+  </p>
+  <p>
+    It's open source, though not on the App Store. I build it onto my phone with Apple's free
+    signing, and my Mac refreshes it every couple of days before the seven-day limit hits.
+  </p>
+  <p>
+    You probably don't need mine anyway. Anyone can build one of these now, shaped around how they
+    work. It does need looking after as you hit edge cases like those, so if that's not for you,
+    look at the open-source ones before paying for anything. Hex and Handy both came out after I'd
+    built mine.
+  </p>
+  <p>
+    I never did end up paying for a dictation app. My phone is lying next to my keyboard right now,
+    and I said most of this article into it. No "Thank you for watching" slipped through this time.
+  </p>
+</Article>

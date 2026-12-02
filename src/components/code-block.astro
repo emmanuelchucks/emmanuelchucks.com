@@ -1,0 +1,100 @@
+---
+import type { ComponentProps } from "astro/types";
+import { Code } from "astro:components";
+
+interface Props {
+  code: string;
+  lang?: ComponentProps<typeof Code>["lang"];
+  label?: string;
+  langLabel?: string;
+  wrap?: boolean;
+}
+
+const { code, lang = "plaintext", label, langLabel, wrap = false } = Astro.props;
+const badge = langLabel ?? (typeof lang === "string" && lang !== "plaintext" ? lang : undefined);
+---
+
+<div class="code-block">
+  {(label !== undefined || badge !== undefined) && (
+    <div class="code-head">
+      {label !== undefined && <span class="code-label">{label}</span>}
+      {badge !== undefined && <span class="code-lang">{badge}</span>}
+    </div>
+  )}
+  <Code
+    code={code.trim()}
+    lang={lang}
+    themes={{ light: "github-light-high-contrast", dark: "github-dark-default" }}
+    defaultColor={false}
+    wrap={wrap}
+  />
+</div>
+
+<style is:global>
+  .code-block {
+    margin: 6px 0;
+    min-width: 0;
+    border-radius: 12px;
+    border: 1px solid var(--edge);
+    background: light-dark(#f8f6f2, #121214);
+    overflow: hidden;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--edge);
+    background: light-dark(rgb(0 0 0 / 0.028), rgb(255 255 255 / 0.03));
+  }
+  .code-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    color: var(--muted);
+    min-width: 0;
+  }
+  .code-lang {
+    flex: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .code-block .astro-code {
+    margin: 0;
+    padding: 14px 16px;
+    background: transparent !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.62;
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+    tab-size: 2;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .code-block .astro-code span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
+  .code-block .astro-code code {
+    display: block;
+    padding: 0;
+    background: transparent;
+    font-size: inherit;
+    color: inherit;
+    border-radius: 0;
+  }
+  @media (max-width: 760px) {
+    .code-head {
+      padding: 8px 14px;
+    }
+    .code-block .astro-code {
+      padding: 12px 14px;
+      font-size: 12.5px;
+    }
+  }
+</style>

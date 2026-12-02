@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import icon from "../../assets/work/datameter-icon.png";
+import Project from "../../components/project.astro";
+import { dataMeter } from "../../site";
+---
+
+<Project
+  next={{ href: "/work/terminal-call", title: "Calls in the terminal" }}
+  {...dataMeter}
+  link={{ href: "https://github.com/emmanuelchucks/DataMeter", label: "GitHub" }}
+  text="When I work on my phone's hotspot in Accra, mobile data isn't cheap, and macOS has no simple way to see which app just burned through your bundle. DataMeter sits in the menu bar and tracks downloads and uploads per app locally in SQLite."
+  description="DataMeter is a native Swift macOS menu-bar app that tracks per-app network usage across Wi-Fi and hotspots."
+  steps={[
+    {
+      title: "Menu bar and dashboard",
+      leadVisual: true,
+      text: "macOS has no public per-app network API, so DataMeter reads process byte counters from nettop and folds helpers like WebKit Networking and Chrome renderers back into the apps you recognise. Switching from Wi-Fi to an iPhone hotspot closes the old session so counters never spike or bleed between networks, all at roughly 0.02% idle CPU with no daemon.",
+      screens: [
+        {
+          clip: "datameter-menu",
+          frame: "menu",
+          eager: true,
+          label: "Menu bar",
+          caption: "Wi-Fi: Home switching cleanly to iPhone USB",
+          alt: "DataMeter's menu bar popover tracking usage on Wi-Fi: Home, then switching cleanly to iPhone USB (en8) with no counter jump as FaceTime, Safari and Chrome continue ticking.",
+        },
+        {
+          clip: "datameter",
+          frame: "window",
+          label: "Dashboard",
+          caption: "Full window with per-network and time-range filters",
+          alt: "DataMeter's main window refreshing live as an App Store download climbs past FaceTime, Music and Google Chrome on Wi-Fi.",
+        },
+      ],
+    },
+  ]}
+>
+  <Image slot="icon" src={icon} alt="" width={70} height={70} densities={[1, 2]} class="icon mac" style="view-transition-name: icon-datameter" />
+</Project>

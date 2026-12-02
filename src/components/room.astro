@@ -1,0 +1,68 @@
+---
+import light from "../assets/daylight.webp?url";
+
+const tiles = Array.from({ length: 77 }, (_, i) => i);
+---
+
+<div class="wall" aria-hidden="true">{tiles.map(() => <i></i>)}</div>
+<div class="daylight" aria-hidden="true" style={`--light: url(${light})`}></div>
+
+<style is:global>
+  @view-transition { navigation: auto; }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#e5e2db, #0a0a0b);
+    --ink: light-dark(#191816, #e9e9e6);
+    --text: light-dark(#45433e, #b4b4af);
+    --muted: light-dark(#5f5c56, #9a9a95);
+    --tile: light-dark(rgb(0 0 0 / 0.022), rgb(255 255 255 / 0.016));
+    --tile-lit: light-dark(rgb(0 0 0 / 0.045), rgb(255 255 255 / 0.035));
+    --sun: light-dark(rgb(255 255 255 / 0.42), rgb(170 190 230 / 0.14));
+    --contact: light-dark(rgb(60 48 28 / 0.14), rgb(0 0 0 / 0.5));
+    --shade: light-dark(rgb(60 48 28 / 0.06), rgb(0 0 0 / 0.25));
+    --edge: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.09));
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Bricolage, "Bricolage fallback", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  body { margin: 0; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  h1, h2, p, ol, ul, figure { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+
+  .wall {
+    position: fixed; z-index: -1; top: 50%; left: 50%; translate: -50% -50%;
+    display: grid; grid-template-columns: repeat(11, 240px); grid-auto-rows: 240px; gap: 4px;
+  }
+  .wall i { background: var(--tile); border-radius: 1px; transition: background-color 600ms ease-out; }
+  .wall i:hover { background: var(--tile-lit); transition-duration: 120ms; }
+
+  /* Pre-blurred mask (scripts/daylight.mjs) avoids live blur/blend drops on mid-range phones. */
+  .daylight {
+    --w: min(70vw, 780px); --h: min(92vh, 920px);
+    position: fixed; z-index: 0; top: calc(-12vh - var(--h) * 0.0717); left: calc(-14vw - var(--w) * 0.0846);
+    width: calc(var(--w) * 1.1692); height: calc(var(--h) * 1.1435); pointer-events: none;
+    background: var(--sun);
+    mask: var(--light) center / 100% 100% no-repeat;
+    transform: perspective(900px) rotateY(-22deg) rotateZ(-9deg) skewX(-8deg);
+    animation: drift 90s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { translate: 0 0; opacity: 0.85; }
+    to { translate: 60vw 22vh; opacity: 0.5; }
+  }
+
+  /* Icons use alpha-following drop-shadow; video stages use box-shadow to avoid per-frame filter repaints. */
+  .casts { filter: drop-shadow(0 0.5px 0.75px var(--contact)) drop-shadow(1px 3px 8px var(--shade)); }
+  .shadowed { box-shadow: 0 0.5px 0.75px var(--contact), 1px 3px 8px var(--shade); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .daylight { animation: none; }
+    .daylight { translate: 22vw 8vh; }
+    .wall i { transition: none; }
+  }
+</style>

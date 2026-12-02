@@ -1,0 +1,59 @@
+---
+import { Image } from "astro:assets";
+import celebrantIcon from "../../assets/work/celebrant-icon.png";
+import vendorsIcon from "../../assets/work/vendors-icon.png";
+import Project from "../../components/project.astro";
+import { marketplace } from "../../site";
+
+const iconSize = { width: 56, height: 56, densities: [1, 2], format: "webp" } as const;
+---
+
+<Project
+  next={{ href: "/work/groqdictate", title: "GroqDictate" }}
+  {...marketplace}
+  text="Celedom's events marketplace is two mobile apps in one Expo monorepo, Celebrant for people planning an event and Vendors for the businesses they book. I've built most of the mobile side and handle releases and core backend work too."
+  description="Celedom's two-app events marketplace in one Expo monorepo, with multi-vendor planning, on-device video transcoding and a side-by-side backend comparison harness."
+  steps={[
+    {
+      title: "One booking across both apps",
+      leadVisual: true,
+      text: "Neither side sees the other's phone number, email or address until a vendor accepts. The server strips those fields from every query so they never reach the phone. Once a vendor accepts, a chat opens with the request pinned and contact details unlock.",
+      screens: [
+        {
+          clip: "celebrant-both-accept",
+          eager: true,
+          frame: "duo",
+          caption: "Celebrant on the left, Vendors on the right",
+          alt: "Two phones side by side. On the right, Adaeze accepts the request for Ama's 30th in Vendors and a chat opens with the request pinned. On the left, Ama opens the request in Celebrant, sees it Accepted, and Adaeze's address, email and phone number appear.",
+        },
+      ],
+    },
+    {
+      title: "Planning an event",
+      text: "In the v2 rewrite I'm building now, celebrants pick several vendors at once as open slots count down. If a vendor doesn't reply in 48 hours, the slot reopens with a one-tap replacement.",
+      screens: [
+        {
+          clip: "celebrant-event",
+          label: "Event planning",
+          caption: "Picking multiple vendors and replacing an expired slot (v2 rewrite)",
+          alt: "On Ama's 30th event screen, Ama opens Choose vendors, selects three Accra vendors as slots update, sends the requests, and sees an expired request offering Choose another vendor.",
+        },
+        {
+          clip: "celebrant-find",
+          label: "Browsing",
+          caption: "Contact details stay hidden until a vendor accepts",
+          alt: "Ama browses top-rated vendors in Accra, checks a cake shop, then opens Adaeze Events & Decor, swiping through photos down to the masked email and phone.",
+        },
+      ],
+    },
+    {
+      title: "Under the hood",
+      text: "In production, I wrote a small Android Kotlin module to cap vendor sample videos at 1280 px, tone-map HDR and strip GPS metadata before upload, moved broadcasts to Cloudflare Workflows so retries never double-send, and made in-app purchase crediting atomic in D1. For the local-first v2 rewrite, I built a replay harness that runs the old and new servers side by side to verify every response and ledger change against production.",
+    },
+  ]}
+>
+  <span class="icon pair casts" slot="icon" style="view-transition-name: icon-celebrant-and-vendors">
+    <Image src={vendorsIcon} alt="" {...iconSize} />
+    <Image src={celebrantIcon} alt="" {...iconSize} />
+  </span>
+</Project>

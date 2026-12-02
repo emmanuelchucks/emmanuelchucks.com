@@ -1,0 +1,60 @@
+---
+import Project from "../../components/project.astro";
+import TerminalAudio from "../../components/terminal-audio.astro";
+---
+
+<Project
+  next={{ href: "/work/staff-chat", title: "Celedom staff chat" }}
+  title="Calls in the terminal"
+  kind="Cloudflare Realtime · early prototype"
+  text="Zoom, but inside the terminal, with people in a browser able to join the same call and watch or drive a shared terminal session. Probably not useful. I wanted to see if it could be done."
+  description="Video calls and shared terminal sessions inside the terminal over Cloudflare's Realtime SFU. A work in progress by Emmanuel Chucks."
+  steps={[
+    {
+      title: "Driving Claude Code from a browser",
+      leadVisual: true,
+      text: "Claude Code runs on a remote Linux box and streams into a browser running ghostty-web over Cloudflare's Realtime SFU. Flooded output switches to 30 fps screen snapshots so the connection stays light.",
+      screens: [
+        {
+          clip: "terminal-call-share",
+          frame: "wide",
+          eager: true,
+          caption: "Claude Code controlled live from a browser through Cloudflare's SFU",
+          alt: "A browser running ghostty-web controlling a remote Claude Code session over Cloudflare Realtime SFU, asking for a haiku and receiving live streaming output.",
+        },
+      ],
+    },
+    {
+      title: "Video inside the terminal",
+      choose: true,
+      text: "Modern terminals draw real images over the kitty graphics protocol, and older ones fall back to coloured text cells. The flickering black and white squares along the top encode the send timestamp so latency can be measured straight off the pixels.",
+      screens: [
+        {
+          clip: "terminal-call-kitty",
+          frame: "wide",
+          label: "Kitty graphics",
+          caption: "Full-window video in kitty with the pixel-encoded clock at the top",
+          alt: "Test video streamed over WebRTC into kitty using the kitty graphics protocol, showing the flickering black and white timestamp blocks along the top half and a sweeping gradient below.",
+        },
+        {
+          clip: "terminal-call-blocks",
+          frame: "wide",
+          label: "Coloured text cells",
+          caption: "The same feed drawn as character cells for terminals without image support",
+          alt: "The same WebRTC test video rendered as coloured text cells in a terminal without image protocol support.",
+        },
+      ],
+    },
+    {
+      title: "On a bad network",
+      text: "With 2% packet loss and jitter on one side, Opus (the audio codec, not the Claude model lol) keeps speech clear with forward error correction. Switch mid-sentence to compare.",
+      figure: TerminalAudio,
+    },
+  ]}
+>
+  <span class="icon ghost" slot="icon" aria-hidden="true" style="view-transition-name: icon-terminal-call"></span>
+</Project>
+
+<style>
+  .ghost { border-radius: 22.5%; outline: 1.5px dashed light-dark(rgb(0 0 0 / 0.28), rgb(255 255 255 / 0.22)); outline-offset: -1.5px; }
+</style>

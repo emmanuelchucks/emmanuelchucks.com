@@ -1,0 +1,117 @@
+---
+import { Image } from "astro:assets";
+import kontenaIcon from "../../assets/work/kontena-icon.png";
+import Brand from "../../components/kontena/brand.astro";
+import Paints from "../../components/kontena/paints.astro";
+import Project from "../../components/project.astro";
+import { kontena } from "../../site";
+---
+
+<Project
+  next={{ href: "/work/celebrant-and-vendors", title: "Celebrant and Vendors" }}
+  {...kontena}
+  text="Mobile-data shops for young sellers in Ghana, with profits paid out to MoMo. I built the app and designed Kobi, the colour themes, the copy and the motion for this exact audience, cutting friction on both the seller and buyer sides. Invite-only for now."
+  description="Kontena lets young sellers in Ghana run mobile-data shops with a brand, four paints and motion built as code."
+  steps={[
+    {
+      title: "One paint, every surface",
+      leadVisual: true,
+      text: "Sellers promote over WhatsApp Status, posters and printed cards, not just a web link. Picking Palm, Sobolo, Ocean or Charcoal repaints the live shop, Kobi's scarf, the daily price poster, the printable QR card and the WhatsApp Status clip from the same tokens. Tap Sound on the Status clip to hear the Afro-pop loop mixed for phone speakers.",
+      figure: Paints,
+      wide: true,
+    },
+    {
+      title: "From stock Tailwind to a brand",
+      text: "Day one worked as plain Tailwind boxes and a price grid like every other data site. The next morning I designed Kobi, the type, dark mode and the four paints so the product actually belonged to its audience. Drag across to compare.",
+      figure: Brand,
+      wide: true,
+    },
+    {
+      title: "Less thinking on both sides",
+      choose: true,
+      text: "Every flow for buyers and sellers was pared back to remove cognitive load. Returning buyers get one-tap Buy again, typing another carrier's number switches networks while keeping the bundle, and a taken shop link offers the next free one inline instead of making the seller guess.",
+      screens: [
+        {
+          clip: "kontena-lazy-buy-again",
+          label: "Buy again",
+          caption: "One tap remembers number, network and bundle",
+          alt: "A returning buyer taps Buy again and the shop scrolls straight to Pay with their usual network, number and bundle already selected.",
+        },
+        {
+          clip: "kontena-lazy-auto-network",
+          label: "Auto network",
+          caption: "Switches network automatically and keeps the bundle",
+          alt: "Typing a phone number from another carrier automatically slides the network pill across while keeping the selected data bundle.",
+        },
+        {
+          clip: "kontena-lazy-rename",
+          label: "Taken link",
+          caption: "Offers the next free link inline",
+          alt: "Typing a taken shop link name displays an inline one-tap button offering vee-2 without making the seller retype.",
+        },
+      ],
+    },
+    {
+      id: "kobi",
+      title: "Kobi, built for warmth",
+      choose: true,
+      text: "Kobi is drawn as code, about 1 KB per pose, so security prompts and seller milestones feel human rather than clinical. It shuts both eyes and ducks while you type a code, climbs onto the shop sign left paw then right, and brings up the honey pot when you set a savings goal.",
+      screens: [
+        {
+          clip: "kontena-kobi-code",
+          slowmo: true,
+          label: "Sign-in code",
+          caption: "Shuts eyes while typing, peeks on a pause",
+          alt: "On Kontena's sign-in code screen, Kobi closes both eyes and ducks down as digits are typed, then peeks back up with one eye when typing pauses.",
+        },
+        {
+          clip: "kontena-kobi-sign",
+          slowmo: true,
+          label: "Shop sign",
+          caption: "Climbs onto the sign, left paw then right",
+          alt: "As Ama's Data Shop opens, Kobi crouches behind the shop sign, swings its paws over the ledge left then right, and settles onto it.",
+        },
+        {
+          clip: "kontena-kobi-goal",
+          slowmo: true,
+          label: "Honey pot",
+          caption: "Form closes, Kobi climbs up with the pot",
+          alt: "After the seller sets a savings goal, the form closes and Kobi pushes up over the card carrying the honey pot.",
+        },
+      ],
+    },
+    {
+      title: "Only celebrate live news",
+      choose: true,
+      text: "Most apps replay confetti every time you revisit a completed order, which quickly feels fake. On Kontena, celebrations only play when you watch data land live: the screen fills green, the stamp hits, confetti bursts and Kobi jumps twice. Open that same order an hour later and the stamp just rests at a tilt.",
+      screens: [
+        {
+          clip: "kontena-delivered-live",
+          slowmo: true,
+          label: "Delivered live",
+          caption: "Green fill, stamp, confetti and two jumps",
+          alt: "A buyer watches an order for 5 GB of MTN data from Ama's Data Shop turn from sending to delivered as the screen fills green, the stamp lands, confetti bursts behind Kobi and Kobi jumps twice.",
+        },
+        {
+          clip: "kontena-delivered-later",
+          label: "Opened later",
+          caption: "Same order opened later, resting at a tilt",
+          alt: "Opening the same delivered order later shows the stamp resting still at a slight angle with no celebration animation.",
+        },
+      ],
+    },
+  ]}
+>
+  <Image src={kontenaIcon} alt="" width={56} height={56} densities={[1, 2]} class="icon" slot="icon" style="view-transition-name: icon-kontena" />
+  <p slot="after" class="story-link">
+    Read the story: <a href="/writing/benchmarking-ui-taste">Benchmarking UI taste</a>
+  </p>
+</Project>
+
+<style>
+  .story-link {
+    position: relative; z-index: 2; width: min(100% - 48px, 600px); margin: 56px auto 0;
+    font-size: 15.5px; color: var(--muted);
+  }
+  .story-link a { color: var(--ink); font-weight: 500; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); }
+</style>

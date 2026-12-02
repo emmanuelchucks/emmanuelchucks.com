@@ -1,20 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "emmanuelchucks",
-  "main": "./src/worker.ts",
-  "compatibility_date": "2025-08-21",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-10-31",
+  "main": "./worker/index.ts",
   "assets": {
+    "directory": "./dist",
     "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Route media through the Worker so Safari gets 206 byte-range responses.
+    "run_worker_first": ["/_astro/*.mp4", "/_astro/*.m4a"],
   },
-  "kv_namespaces": [
-    {
-      "binding": "VIEWS_COUNTER",
-      "id": "81c91b7abe6d4ea4b5276935b03cc075",
-    },
-  ],
-  "observability": {
-    "enabled": true,
-  },
-  "vars": {},
 }

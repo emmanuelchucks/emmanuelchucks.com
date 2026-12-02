@@ -1,0 +1,88 @@
+---
+import { Image } from "astro:assets";
+import still from "../assets/work/groqdictate-panel-still.png";
+import { clip } from "../lib/clips";
+
+const sentence = "Can you find out why the build fails on Node 26 without changing any dependencies?";
+const [panel] = clip("groqdictate-panel");
+---
+
+<div class="dictation">
+  <div class="desk shadowed" data-state="idle">
+    <video class="panel" muted playsinline preload="metadata" width="1280" height="400" aria-hidden="true">
+      <source src={panel.hevc} type='video/mp4; codecs="hvc1.1.6.L150.B0"' />
+      <source src={panel.h264} type="video/mp4" />
+    </video>
+    <Image class="panel still" src={still} alt="" width={640} densities={[1, 2]} />
+    <p class="field"><span class="sentence">{sentence}</span><span class="caret"></span></p>
+  </div>
+</div>
+
+<script>
+  const wait = (ms: number) =>
+    new Promise((resolve) => {
+      setTimeout(resolve, ms);
+    });
+  for (const stage of document.querySelectorAll<HTMLElement>(".dictation .desk")) {
+    const video = stage.querySelector("video");
+    if (!video) continue;
+    const set = (state: string) => {
+      stage.dataset.state = state;
+    };
+    const run = async () => {
+      set("idle");
+      await wait(900);
+      video.currentTime = 0;
+      try {
+        await video.play();
+        set("recording");
+      } catch {
+        set("still");
+      }
+    };
+    video.addEventListener("ended", async () => {
+      set("gone");
+      await wait(550);
+      set("pasted");
+      await wait(3200);
+      set("clearing");
+      await wait(450);
+      void run();
+    });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) set("still");
+    else void run();
+  }
+</script>
+
+<style>
+  .dictation { position: relative; z-index: 2; width: min(100%, 640px); margin-inline: auto; }
+  .desk {
+    position: relative; width: 100%; container-type: inline-size; aspect-ratio: 1280 / 640; overflow: hidden;
+    border-radius: 12px; outline: 1px solid var(--edge); outline-offset: -1px;
+    background: light-dark(#ffffff, #1a1a1a); color: light-dark(#1d1d1f, #f2f2f2);
+  }
+  .panel {
+    position: absolute; left: 25%; top: 2.8cqw; width: 50%; height: auto; display: block;
+    border-radius: 2.5cqw;
+    box-shadow: 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.1)), 0 0.3cqw 1cqw light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.35));
+    opacity: 0; transform: scale(0.98); transition: opacity 180ms ease-out, transform 180ms ease-out;
+  }
+  .still { display: none; }
+  .desk[data-state="recording"] video.panel { opacity: 1; transform: none; }
+  .field {
+    position: absolute; left: 6.25%; right: 6.25%; top: 23.1cqw; margin: 0;
+    font: 500 5.3cqw/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: -0.01em;
+  }
+  .sentence { display: none; transition: opacity 400ms ease-out; }
+  .desk:is([data-state="pasted"], [data-state="clearing"], [data-state="still"]) .sentence { display: inline; }
+  .desk[data-state="clearing"] .sentence { opacity: 0; }
+  .caret {
+    display: inline-block; width: 0.08em; height: 1.05em; margin-left: 0.04em; vertical-align: -0.2em;
+    background: #0a84ff; animation: blink 1.06s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .desk[data-state="still"] video.panel { display: none; }
+  .desk[data-state="still"] .still { display: block; opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+</style>

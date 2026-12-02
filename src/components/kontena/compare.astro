@@ -1,0 +1,229 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { placeholderFor } from "../../lib/placeholder";
+
+interface Pair {
+  id: string;
+  label: string;
+  before: ImageMetadata;
+  after: ImageMetadata;
+  afterDark: ImageMetadata;
+  alt: string;
+}
+interface Props {
+  pairs: Pair[];
+}
+const { pairs } = Astro.props;
+const size = { width: 340, densities: [1, 2] };
+const both = async (src: ImageMetadata) => ({
+  avif: await getImage({ src, ...size, format: "avif", quality: 75 }),
+  webp: await getImage({ src, ...size, format: "webp", quality: 92 }),
+});
+const shown = await Promise.all(
+  pairs.map(async ({ id, label, alt, before, after, afterDark }) => ({
+    id,
+    label,
+    alt,
+    before: await both(before),
+    after: await both(after),
+    afterDark: await both(afterDark),
+  })),
+);
+const [first] = pairs;
+const placeholder = first && { light: await placeholderFor(first.after), dark: await placeholderFor(first.afterDark) };
+---
+
+<div class="compare">
+  <div class="tabs" role="radiogroup" aria-label="Screen">
+    {
+      shown.map((p, i) => (
+        <label>
+          <input type="radio" name="kontena-screen" value={p.id} checked={i === 0} />
+          {p.label}
+        </label>
+      ))
+    }
+  </div>
+  <div
+    class="split"
+    style={[
+      "--t: 0.5",
+      placeholder?.light !== undefined && `--ph-light: url(${placeholder.light})`,
+      placeholder?.dark !== undefined && `--ph-dark: url(${placeholder.dark})`,
+    ]
+      .filter(Boolean)
+      .join("; ")}
+  >
+    {
+      shown.map((p) => (
+        <figure class="screen-pair" data-id={p.id}>
+          <picture class="shot after">
+            <source media="(prefers-color-scheme: dark)" type="image/avif" srcset={p.afterDark.avif.srcSet.attribute} />
+            <source media="(prefers-color-scheme: dark)" type="image/webp" srcset={p.afterDark.webp.srcSet.attribute} />
+            <source type="image/avif" srcset={p.after.avif.srcSet.attribute} />
+            <img src={p.after.webp.src} srcset={p.after.webp.srcSet.attribute} width={p.after.webp.attributes.width} height={p.after.webp.attributes.height} alt={`Today: ${p.alt}`} loading="lazy" decoding="async" draggable="false" />
+          </picture>
+          <picture class="shot before">
+            <source type="image/avif" srcset={p.before.avif.srcSet.attribute} />
+            <img src={p.before.webp.src} srcset={p.before.webp.srcSet.attribute} width={p.before.webp.attributes.width} height={p.before.webp.attributes.height} alt={`The first version: ${p.alt}`} loading="lazy" decoding="async" draggable="false" />
+          </picture>
+        </figure>
+      ))
+    }
+    <span class="handle" aria-hidden="true"></span>
+    <input class="divider" type="range" min="0" max="100" value="50" aria-label="Drag between the first version and today" />
+  </div>
+  <p class="legend" aria-hidden="true"><span>First version</span><span>Today</span></p>
+</div>
+
+<style>
+  .compare { display: grid; gap: 20px; justify-items: center; padding-inline: 24px; }
+  .tabs {
+    display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 8px;
+    max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 2px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs label {
+    position: relative; flex: none; padding: 7px 14px; border: 1px solid var(--edge); border-radius: 999px;
+    font-size: 15px; color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  .tabs label:has(input:checked) { color: var(--ink); border-color: var(--ink); }
+  .tabs label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .tabs input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+
+  .split {
+    position: relative; width: min(80vw, 340px); aspect-ratio: 390 / 844; border-radius: min(11.5vw, 48px);
+    overflow: hidden; background: var(--ph-light, var(--edge)) center / 100% 100% no-repeat;
+    box-shadow: 0 0.5px 0.75px var(--contact), 1px 3px 8px var(--shade);
+    outline: 1px solid var(--edge); outline-offset: -1px;
+    touch-action: pan-y pinch-zoom; cursor: ew-resize; user-select: none; -webkit-user-select: none;
+  }
+  .split img { -webkit-user-drag: none; }
+  @media (prefers-color-scheme: dark) { .split { background-image: var(--ph-dark, none); } }
+
+  /* Keep inactive tabs out of initial layout until user intent so hidden screens never compete with LCP. */
+  .screen-pair { position: absolute; inset: 0; margin: 0; display: none; visibility: hidden; opacity: 0; pointer-events: none; z-index: 0; }
+  .compare.warmed .screen-pair { display: block; visibility: visible; }
+  .shot, .shot img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .before { clip-path: inset(0 calc((1 - var(--t)) * 100%) 0 0); }
+  .compare:has(input[value="shop"]:checked) .screen-pair[data-id="shop"],
+  .compare:has(input[value="order"]:checked) .screen-pair[data-id="order"],
+  .compare:has(input[value="dashboard"]:checked) .screen-pair[data-id="dashboard"] {
+    display: block; visibility: visible; opacity: 1; pointer-events: auto; z-index: 1;
+  }
+
+  .handle {
+    position: absolute; top: 0; bottom: 0; left: calc(var(--t) * 100%); z-index: 2; width: 2px;
+    margin-left: -1px; background: var(--ink); pointer-events: none;
+  }
+  .handle::after {
+    content: ""; position: absolute; top: 50%; left: 50%; width: 32px; height: 32px;
+    margin: -16px 0 0 -16px; border-radius: 50%; background: var(--bg);
+    box-shadow: 0 0 0 1.5px var(--ink), 0 1px 4px rgb(0 0 0 / 0.18);
+  }
+  .divider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 3; pointer-events: none; }
+  .split:has(.divider:focus-visible) { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+  .legend { display: flex; justify-content: space-between; width: min(80vw, 340px); margin-top: -8px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 760px) {
+    .tabs { gap: 6px; }
+    .tabs label { padding: 6px 12px; font-size: 13.5px; }
+  }
+</style>
+
+<script>
+  for (const compare of document.querySelectorAll<HTMLElement>(".compare")) {
+    const split = compare.querySelector<HTMLElement>(".split");
+    const divider = compare.querySelector<HTMLInputElement>(".divider");
+    if (split === null || divider === null) continue;
+
+    const syncInert = () => {
+      const active = compare.querySelector<HTMLInputElement>("input[name='kontena-screen']:checked")?.value ?? "shop";
+      for (const pair of compare.querySelectorAll<HTMLElement>(".screen-pair")) {
+        pair.inert = pair.dataset.id !== active;
+      }
+    };
+    syncInert();
+    compare.addEventListener("change", syncInert);
+
+    let warmed = false;
+    const warmSiblings = () => {
+      if (warmed) return;
+      warmed = true;
+      compare.classList.add("warmed");
+      for (const img of compare.querySelectorAll<HTMLImageElement>(".screen-pair img")) {
+        img.loading = "eager";
+        img.removeAttribute("loading");
+        void img.decode?.().catch(() => {
+          // Best-effort preload; the browser decodes on paint if warming fails.
+        });
+      }
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          warmSiblings();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "120% 0px" },
+    );
+    const tabs = compare.querySelector(".tabs");
+    tabs?.addEventListener("pointerdown", warmSiblings, { once: true, passive: true });
+    tabs?.addEventListener("pointerenter", warmSiblings, { once: true, passive: true });
+    tabs?.addEventListener("focusin", warmSiblings, { once: true });
+    const startWarmOnIntent = () => observer.observe(compare);
+    addEventListener("scroll", startWarmOnIntent, { once: true, passive: true });
+    addEventListener("pointermove", startWarmOnIntent, { once: true, passive: true });
+
+    const show = (t: number) => split.style.setProperty("--t", String(t));
+    divider.addEventListener("input", () => show(Number(divider.value) / 100));
+
+    let start: { x: number; y: number } | undefined;
+    let sideways = false;
+    const follow = (x: number) => {
+      const box = split.getBoundingClientRect();
+      const t = Math.min(1, Math.max(0, (x - box.left) / box.width));
+      divider.value = String(Math.round(t * 100));
+      show(t);
+    };
+    split.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse") event.preventDefault();
+      start = { x: event.clientX, y: event.clientY };
+      sideways = event.pointerType === "mouse";
+      if (sideways) {
+        split.setPointerCapture(event.pointerId);
+        follow(event.clientX);
+      }
+    });
+    split.addEventListener("pointermove", (event) => {
+      if (start === undefined) return;
+      if (!sideways) {
+        const dx = Math.abs(event.clientX - start.x);
+        const dy = Math.abs(event.clientY - start.y);
+        if (dx < 8 && dy < 8) return;
+        if (dy >= dx) {
+          start = undefined;
+          return;
+        }
+        sideways = true;
+        split.setPointerCapture(event.pointerId);
+      }
+      follow(event.clientX);
+    });
+    const end = () => {
+      start = undefined;
+      sideways = false;
+    };
+    split.addEventListener("pointerup", end);
+    split.addEventListener("pointercancel", end);
+    split.addEventListener(
+      "touchmove",
+      (event) => {
+        if (sideways) event.preventDefault();
+      },
+      { passive: false },
+    );
+  }
+</script>

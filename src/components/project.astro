@@ -1,0 +1,223 @@
+---
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import Page from "../layouts/page.astro";
+import { intro } from "../site";
+import Media from "./media.astro";
+import type { Screen } from "./media.astro";
+
+export interface Step {
+  id?: string;
+  title: string;
+  text?: string | string[];
+  figure?: AstroComponentFactory;
+  wide?: boolean;
+  screens?: Screen[];
+  leadVisual?: boolean;
+  choose?: boolean;
+}
+interface Props {
+  title: string;
+  kind: string;
+  text: string;
+  description: string;
+  link?: { href: string; label: string };
+  steps?: Step[];
+  note?: string;
+  next: { href: string; title: string };
+}
+const { title, kind, text, description, link, steps = [], note, next } = Astro.props;
+const paragraphsOf = (value: string | string[] | undefined) => {
+  if (value === undefined) return [];
+  return typeof value === "string" ? [value] : value;
+};
+const shown = steps.map((step) => ({
+  id: step.id,
+  title: step.title,
+  paragraphs: paragraphsOf(step.text),
+  screens: step.screens ?? [],
+  Figure: step.figure,
+  wide: step.wide ?? false,
+  leadVisual: step.leadVisual ?? false,
+  choose: step.choose ?? false,
+}));
+---
+
+<Page title={`${title} · ${intro.name}`} description={description}>
+  <main class="page">
+    <a class="back" href="/">{intro.name}</a>
+    <header class="head">
+      <slot name="icon" />
+      <div class="head-meta">
+        <h1>{title}</h1>
+        <p class="kind">
+          {kind}
+          {link && (
+            <>
+              {" · "}
+              <a class="ext" href={link.href}>{link.label}</a>
+            </>
+          )}
+        </p>
+      </div>
+    </header>
+    <p class="text">{text}</p>
+  </main>
+
+  <div class="steps">
+    <slot name="demo" />
+    {
+      shown.map((step, si) => (
+        <section id={step.id} class:list={["step", { "lead-visual": step.leadVisual }]}>
+          <div class="words">
+            <h2>{step.title}</h2>
+            {step.paragraphs.map((p) => <p>{p}</p>)}
+          </div>
+          {step.Figure && (
+            <div class:list={["figure", { wide: step.wide }]}>
+              <step.Figure />
+            </div>
+          )}
+          {step.screens.length === 1 && (
+            <div class="screens">
+              <Media {...(step.screens[0] as Screen)} />
+            </div>
+          )}
+          {step.screens.length > 1 && (
+            <div class:list={["screens", "many", { "always-choose": step.choose }]}>
+              <div class="choose" role="radiogroup" aria-label={step.title}>
+                {step.screens.map((s, i) => (
+                  <label>
+                    <input type="radio" name={`step-${si}`} value={i} checked={i === 0} />
+                    {s.label ?? s.caption}
+                  </label>
+                ))}
+              </div>
+              <div class="picks">
+                {step.screens.map((s, i) => (
+                  <div class="pick" data-i={i}>
+                    <Media {...s} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      ))
+    }
+  </div>
+
+  <slot name="after" />
+  {note && <p class="note">{note}</p>}
+  <a class="next" href={next.href}>Next: {next.title}</a>
+</Page>
+
+<style is:global>
+  .page, .note, .step > .words { position: relative; z-index: 2; }
+  .page { width: min(100% - 48px, 600px); margin: 0 auto; padding: 10vh 0 0; }
+
+  .back { color: var(--muted); font-size: 15px; text-decoration: none; }
+  .back::before { content: "← "; }
+  .back:hover { color: var(--ink); }
+
+  .head { display: flex; gap: 20px; align-items: center; margin-top: 36px; }
+  .head h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; font-variation-settings: "opsz" 96; }
+  .kind { margin-top: 5px; color: var(--muted); font-size: 14px; }
+  .ext { color: var(--ink); font-weight: 500; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+  .ext::after { content: " ↗"; font-size: 0.9em; }
+  .text { margin-top: 20px; max-width: 52ch; font-size: 17px; line-height: 1.55; color: var(--text); }
+
+  .icon { position: relative; display: block; width: 56px; height: 56px; flex: none; }
+  .icon img, img.icon { display: block; width: 56px; height: 56px; border-radius: 22.5%; }
+  .icon.pair img { position: absolute; width: 40px; height: 40px; border-radius: 0; }
+  .icon.pair img:first-child { left: 18px; top: 18px; }
+  .icon.pair img:last-child { left: 0; top: 0; }
+  .head .icon.mac { width: 70px; height: 70px; margin: -7px; }
+  .head .icon.mac img, .head img.icon.mac { width: 70px; height: 70px; border-radius: 0; }
+  .head .icon.mac-tight { width: 61px; height: 61px; margin: -2.5px; }
+  .head .icon.mac-tight img, .head img.icon.mac-tight { width: 61px; height: 61px; border-radius: 0; }
+
+  .steps { position: relative; z-index: 1; display: grid; gap: 88px; padding-top: 56px; }
+  .step { display: grid; gap: 28px; scroll-margin-top: 28px; }
+  .step.lead-visual > .words { order: 2; }
+  .step.lead-visual > :is(.screens, .figure) { order: 1; }
+
+  .step > .words, .steps > :not(.step) { width: min(100% - 48px, 600px); margin-inline: auto; }
+  .step > .words h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.18; }
+  .step > .words p { color: var(--text); font-size: 16.5px; line-height: 1.55; }
+  .step > .words h2 + p { margin-top: 10px; }
+  .step > .words p + p { margin-top: 12px; }
+
+  .screens { display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 24px; padding-inline: 24px; }
+  .picks { display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 24px; }
+  .pick { display: flex; }
+  .screens figure { display: flex; flex-direction: column; margin: 0; width: 320px; }
+  .many figure { width: 290px; }
+  .screens figure.menu { width: 290px; }
+  .screens figure.detail { width: 440px; }
+  .screens figure:is(.window, .wide) { width: min(100vw - 48px, 740px); }
+  .screens figure.duo { width: min(100vw - 48px, 680px); }
+  .screens figcaption { padding-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .choose { display: none; }
+
+  .figure { width: min(100% - 48px, 680px); margin-inline: auto; }
+  .figure.wide { width: 100%; }
+
+  .always-choose { flex-direction: column; align-items: center; gap: 18px; }
+  .always-choose .choose {
+    display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 8px;
+    max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 2px;
+  }
+  .choose::-webkit-scrollbar { display: none; }
+  .always-choose .choose label,
+  .choose label {
+    position: relative; flex: none; padding: 6px 13px; border: 1px solid var(--edge); border-radius: 999px;
+    font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  .choose label:has(input:checked) { color: var(--ink); border-color: var(--ink); }
+  .choose label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .choose input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .always-choose .picks { display: grid; justify-items: center; align-items: start; }
+  .always-choose .pick { grid-area: 1 / 1; display: none; visibility: hidden; opacity: 0; pointer-events: none; z-index: 0; }
+  .always-choose.warmed .pick { display: flex; visibility: visible; }
+  .always-choose:has(input[value="0"]:checked) .pick[data-i="0"],
+  .always-choose:has(input[value="1"]:checked) .pick[data-i="1"],
+  .always-choose:has(input[value="2"]:checked) .pick[data-i="2"],
+  .always-choose:has(input[value="3"]:checked) .pick[data-i="3"],
+  .always-choose:has(input[value="4"]:checked) .pick[data-i="4"],
+  .always-choose:has(input[value="5"]:checked) .pick[data-i="5"] { display: flex; visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+
+  @media (max-width: 899px) {
+    .many { flex-direction: column; align-items: center; gap: 18px; }
+    .choose {
+      display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 6px;
+      max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 2px;
+    }
+    .choose label, .always-choose .choose label { padding: 5px 11px; font-size: 13px; }
+    .many .picks { display: grid; justify-items: center; align-items: start; }
+    .many .pick { grid-area: 1 / 1; display: none; visibility: hidden; opacity: 0; pointer-events: none; z-index: 0; }
+    .many.warmed .pick { display: flex; visibility: visible; }
+    .many:has(input[value="0"]:checked) .pick[data-i="0"],
+    .many:has(input[value="1"]:checked) .pick[data-i="1"],
+    .many:has(input[value="2"]:checked) .pick[data-i="2"],
+    .many:has(input[value="3"]:checked) .pick[data-i="3"],
+    .many:has(input[value="4"]:checked) .pick[data-i="4"],
+    .many:has(input[value="5"]:checked) .pick[data-i="5"] { display: flex; visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+  }
+
+  .note { width: min(100% - 48px, 600px); margin: 68px auto 0; color: var(--muted); font-size: 13px; }
+  .next { position: relative; z-index: 2; display: block; width: min(100% - 48px, 600px); margin: 72px auto 0; padding-bottom: 100px; font-size: 19px; font-weight: 650; letter-spacing: -0.02em; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); }
+  .next::after { content: " →"; }
+
+  @media (max-width: 760px) {
+    .page { padding-top: 7vh; }
+    .head { margin-top: 28px; }
+    .head h1 { font-size: 28px; }
+    .steps { gap: 64px; padding-top: 44px; }
+    .step { gap: 22px; }
+    .step > .words h2 { font-size: 21px; }
+    .step > .words p { font-size: 16px; }
+    .screens { gap: 14px; }
+    .screens figure, .many figure { width: min(82vw, 320px); }
+    .screens figure:is(.detail, .duo, .window, .wide) { width: calc(100vw - 48px); }
+  }
+</style>

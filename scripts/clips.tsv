@@ -1,0 +1,60 @@
+# Clip manifest: master paths are relative to CLIPS_ROOT (default ../..).
+# name	master	width	start	speed	audio
+chat-assistant-private-light	showcases/chat/clips/assistant-private-light.mp4	native	0	1.4
+chat-assistant-private-dark	showcases/chat/clips/assistant-private-dark.mp4	native	0	1.4
+chat-assistant-asks-light	showcases/chat/clips/assistant-asks-light.mp4	804	14.5	1.5
+chat-assistant-asks-dark	showcases/chat/clips/assistant-asks-dark.mp4	804	13.2	1.5
+chat-assistant-answers-light	showcases/chat/clips/assistant-answers-light.mp4	native	0	1
+chat-assistant-answers-dark	showcases/chat/clips/assistant-answers-dark.mp4	native	0	1
+chat-hold-ios-light	showcases/chat/clips/hold-ios-light.mp4	804	0	1
+chat-hold-ios-dark	showcases/chat/clips/hold-ios-dark.mp4	804	0	1
+chat-hold-android-light	showcases/chat/clips/hold-android-light.mp4	804	0	1
+chat-hold-android-dark	showcases/chat/clips/hold-android-dark.mp4	804	0	1
+chat-big-emoji-light	showcases/chat/clips/big-emoji-light.mp4	native	0	1
+chat-big-emoji-dark	showcases/chat/clips/big-emoji-dark.mp4	native	0	1
+chat-find-light	showcases/chat/clips/find-light.mp4	804	0	1
+chat-find-dark	showcases/chat/clips/find-dark.mp4	804	0	1
+chat-offline-light	showcases/chat/clips/offline-light.mp4	804	3.0	1.7
+chat-offline-dark	showcases/chat/clips/offline-dark.mp4	804	3.0	1.7
+chat-holds-still-light	showcases/chat/clips/holds-still-light.mp4	804	0	1.5
+chat-holds-still-dark	showcases/chat/clips/holds-still-dark.mp4	804	0	1.5
+chat-web-light	showcases/chat/clips/web-light.mp4	native	0	1
+chat-web-dark	showcases/chat/clips/web-dark.mp4	native	0	1
+celebrant-find-light	showcases/celebrant/clips/celebrant-find-light.mp4	804	0	1.6
+celebrant-find-dark	showcases/celebrant/clips/celebrant-find-dark.mp4	804	0	1.6
+celebrant-event-light	showcases/celebrant/clips/celebrant-event-light.mp4	native	0	1.35
+celebrant-event-dark	showcases/celebrant/clips/celebrant-event-dark.mp4	native	0	1.35
+celebrant-both-accept-light	showcases/celebrant/clips/both-accept-light.mp4	1600	0	1.55
+celebrant-both-accept-dark	showcases/celebrant/clips/both-accept-dark.mp4	1600	0	1.55
+groqdictate-dictate-light	showcases/groqdictate/clips/groqdictate-dictate-light.mp4	804	0	1.65
+groqdictate-dictate-dark	showcases/groqdictate/clips/groqdictate-dictate-dark.mp4	804	0	1.65
+groqdictate-retry-light	showcases/groqdictate/clips/groqdictate-retry-light.mp4	804	0	1
+groqdictate-retry-dark	showcases/groqdictate/clips/groqdictate-retry-dark.mp4	804	0	1
+groqdictate-panel	showcases/groqdictate/clips/panel.mp4	native	0	1
+datameter-light	showcases/datameter/clips/dashboard-light.mp4	native	0	1.8
+datameter-dark	showcases/datameter/clips/dashboard-dark.mp4	native	0	1.8
+datameter-menu-light	showcases/datameter/clips/menu-hotspot-light.mp4	760	0	1.8
+datameter-menu-dark	showcases/datameter/clips/menu-hotspot-dark.mp4	760	0	1.8
+terminal-call-share	showcases/terminal-call/clips/share.mp4	native	0	1
+terminal-call-kitty	showcases/terminal-call/clips/kitty.mp4	native	0	1
+terminal-call-blocks	showcases/terminal-call/clips/blocks.mp4	native	0	1
+kontena-delivered-live-light	showcases/kontena/captures/delivered-live-light.mp4	804	0	1
+kontena-delivered-live-dark	showcases/kontena/captures/delivered-live-dark.mp4	804	0	1
+kontena-delivered-later-light	showcases/kontena/captures/delivered-later-light.mp4	804	0	1
+kontena-delivered-later-dark	showcases/kontena/captures/delivered-later-dark.mp4	804	0	1
+kontena-kobi-code-light	showcases/kontena/captures/kobi-code-light.mp4	804	0	1
+kontena-kobi-code-dark	showcases/kontena/captures/kobi-code-dark.mp4	804	0	1
+kontena-kobi-sign-light	showcases/kontena/captures/kobi-sign-light.mp4	804	0	1
+kontena-kobi-sign-dark	showcases/kontena/captures/kobi-sign-dark.mp4	804	0	1
+kontena-kobi-goal-light	showcases/kontena/captures/kobi-goal-light.mp4	804	0	1
+kontena-kobi-goal-dark	showcases/kontena/captures/kobi-goal-dark.mp4	804	0	1
+kontena-lazy-buy-again-light	showcases/kontena/captures/lazy-buy-again-light.mp4	804	0	1
+kontena-lazy-buy-again-dark	showcases/kontena/captures/lazy-buy-again-dark.mp4	804	0	1
+kontena-lazy-auto-network-light	showcases/kontena/captures/lazy-auto-network-light.mp4	804	0	1
+kontena-lazy-auto-network-dark	showcases/kontena/captures/lazy-auto-network-dark.mp4	804	0	1
+kontena-lazy-rename-light	showcases/kontena/captures/lazy-rename-light.mp4	804	0	1
+kontena-lazy-rename-dark	showcases/kontena/captures/lazy-rename-dark.mp4	804	0	1
+kontena-status-palm	showcases/kontena/captures/status-palm.mp4	native	0	1	1
+kontena-status-sobolo	showcases/kontena/captures/status-sobolo.mp4	native	0	1	1
+kontena-status-ocean	showcases/kontena/captures/status-ocean.mp4	native	0	1	1
+kontena-status-coal	showcases/kontena/captures/status-coal.mp4	native	0	1	1

@@ -1,0 +1,134 @@
+---
+import { getImage } from "astro:assets";
+import chatIconDark from "../../assets/work/chat-icon-dark.png";
+import chatIconLight from "../../assets/work/chat-icon-light.png";
+import Project from "../../components/project.astro";
+import { staffChat } from "../../site";
+
+const iconSize = { width: 56, height: 56, densities: [1, 2], format: "webp" } as const;
+const icon = {
+  light: await getImage({ src: chatIconLight, ...iconSize }),
+  dark: await getImage({ src: chatIconDark, ...iconSize }),
+};
+---
+
+<Project
+  next={{ href: "/work/kontena", title: "Kontena" }}
+  {...staffChat}
+  text="Celedom's internal chat app, built from scratch in one Expo codebase with local SQLite on the phone and Cloudflare Workers behind it. Rolling out to the team soon."
+  description="Celedom's local-first staff chat app with an in-app AI assistant, native Swift and Kotlin hold menus, big-emoji physics and local SQLite search."
+  steps={[
+    {
+      title: "The assistant",
+      leadVisual: true,
+      choose: true,
+      text: "It sits in groups and DMs like a coworker. It can read chat history and company tools, react, forward messages and create groups, with actions held on a 30-second undo card. Ask it something private in a group and the server routes the answer to your DM instead, with a short note left behind. Every change runs against a safety and discretion eval suite before it ships.",
+      screens: [
+        {
+          clip: "chat-assistant-private",
+          eager: true,
+          label: "Public to private",
+          caption: "Asked in a group, answered in DM",
+          alt: "In a group chat, Ada asks what Kofi told her privately about the DJ. The assistant leaves one line in the group saying it sent that privately, and Ada switches to her DM to read the private answer.",
+        },
+        {
+          clip: "chat-assistant-asks",
+          label: "30s undo",
+          caption: "Creates a group on a 30-second undo card",
+          alt: "In the Labadi wedding group, Ada asks Celedom Assistant to make a group with Kofi and Maya for the decor and react to Efua's colour message with a thumbs up. The assistant adds the thumbs up, creates the group with a 30-second undo card, and the new group appears in Ada's chat list.",
+        },
+        {
+          clip: "chat-assistant-answers",
+          label: "Paced replies",
+          caption: "Arrives one bubble at a time with typing in between",
+          alt: "In a DM with Celedom Assistant, Ada asks about Saturday's florist and tent schedule. The assistant replies in paced bubbles with a typing indicator under the header between them.",
+        },
+      ],
+    },
+    {
+      title: "Native hold menu",
+      text: "Holding a message lifts it over a blur with reactions above and actions below. After weeks of fighting small seams in JS, I wrote it natively twice in Swift and Kotlin. On iOS I measured UIKit's own pan controller at runtime so the rubber-banding and springs feel native.",
+      screens: [
+        {
+          clip: "chat-hold-ios",
+          slowmo: true,
+          label: "iOS",
+          caption: "Swift and UIKit",
+          alt: "iPhone: Ada holds Bayo's message about Saturday's setup. It lifts over the blurred chat with emoji above and actions below. Her finger glides across the emoji and drags off the menu so the bubble leans and actions shrink, before letting go on the heart reaction.",
+        },
+        {
+          clip: "chat-hold-android",
+          slowmo: true,
+          label: "Android",
+          caption: "Kotlin and Compose",
+          alt: "Android: the same message and wandering gesture rendered with Material styling, highlighting emoji and actions under the finger before landing the heart reaction.",
+        },
+      ],
+    },
+    {
+      title: "Big emoji",
+      text: "Send one to three emoji on their own and they become interactive. Any of them bounces when tapped, hearts float over the header, and a party popper aims towards the centre of the screen before firing confetti.",
+      screens: [
+        {
+          clip: "chat-big-emoji",
+          slowmo: true,
+          caption: "Aiming confetti, bounce taps and floating hearts",
+          alt: "In a group chat, a party popper aims and fires confetti across the screen, tapping Maya's raised hands and fire emoji makes them squash, stretch and tilt, tapping a heart floats hearts up over the header, and tapping the party popper replays the burst.",
+        },
+      ],
+    },
+    {
+      title: "Fast on a phone",
+      choose: true,
+      text: "Full history lives in local SQLite, so search runs on the phone in 1 to 3 ms across 50,000 messages instead of over 100 ms. I replaced 58 scroll edge-case flags with two rules so incoming replies, reactions and the keyboard never make the list jump. Messages sent offline queue locally and flush when signal returns.",
+      screens: [
+        {
+          clip: "chat-find",
+          label: "Search",
+          caption: "Local SQLite search across 25,000 messages",
+          alt: "In a 25,000-message chat, Ada searches for dj deposit; results narrow live to a June 15 message from Efua and tapping jumps straight to it highlighted.",
+        },
+        {
+          clip: "chat-holds-still",
+          label: "Scroll",
+          caption: "Stays put through arrivals, reactions and the keyboard",
+          alt: "Scrolled up to yesterday, Ada watches two new messages arrive without shifting what she's reading. Tapping the jump arrow scrolls to the end, a reaction grows the row in place, and the keyboard rises keeping the message in view.",
+        },
+        {
+          clip: "chat-offline",
+          label: "Offline",
+          caption: "Sent offline, survives app kill, delivers on reconnect",
+          alt: "Offline, Ada sends a message that queues with a clock icon. She swipes the app closed and reopens it; the message stays queued while Connecting, then ticks sent when signal returns.",
+        },
+      ],
+    },
+    {
+      title: "Same codebase on the web",
+      text: "The same Expo app ships as an installable desktop web app backed by wa-sqlite in the browser, with a split pane, hover action menus and instant local search.",
+      screens: [
+        {
+          clip: "chat-web",
+          frame: "window",
+          caption: "Split-pane desktop web, hover reactions and local wa-sqlite search",
+          alt: "Desktop web view of Celedom Staff Chat: Ada hovers Kofi's message in the Labadi wedding chat to add a thumbs-up reaction from the hover action menu, then types dj deposit in the left sidebar search and jumps straight to Efua's message in Celedom Staff.",
+        },
+      ],
+    },
+  ]}
+>
+  <picture class="icon casts" slot="icon" style="view-transition-name: icon-staff-chat">
+    <source media="(prefers-color-scheme: dark)" srcset={icon.dark.srcSet.attribute} />
+    <img src={icon.light.src} srcset={icon.light.srcSet.attribute} width="56" height="56" alt="" />
+  </picture>
+  <p slot="after" class="story-link">
+    Read the story: <a href="/writing/assistant-evals">Building evals I could actually trust</a>
+  </p>
+</Project>
+
+<style>
+  .story-link {
+    position: relative; z-index: 2; width: min(100% - 48px, 600px); margin: 56px auto 0;
+    font-size: 15.5px; color: var(--muted);
+  }
+  .story-link a { color: var(--ink); font-weight: 500; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); }
+</style>

@@ -1,0 +1,59 @@
+---
+import { Image } from "astro:assets";
+import icon from "../../assets/work/groqdictate-icon.png";
+import Dictation from "../../components/dictation.astro";
+import Project from "../../components/project.astro";
+import { groqDictate } from "../../site";
+---
+
+<Project
+  next={{ href: "/work/datameter", title: "DataMeter" }}
+  {...groqDictate}
+  link={{ href: "https://github.com/emmanuelchucks/GroqDictate", label: "GitHub" }}
+  text="I dictate to coding agents all day. Every dictation app I tried pushed upsells I didn't want or ran heavy local models, so one night at 1:28 am I wired a small Swift app straight to Whisper on Groq. Now I mostly dictate on my iPhone and paste on my Mac through Universal Clipboard."
+  description="GroqDictate is a native Swift dictation app for iPhone and Mac on Groq Whisper, built by Emmanuel Chucks."
+  steps={[
+    {
+      title: "One button on iPhone",
+      leadVisual: true,
+      text: "Tap, talk, tap again and the transcript lands on your clipboard. Long recordings upload in five-minute parts while you keep talking, and anything that fails waits on the phone until signal comes back.",
+      screens: [
+        {
+          clip: "groqdictate-dictate",
+          eager: true,
+          label: "Dictating",
+          caption: "Tap, talk, tap again, copied",
+          alt: "GroqDictate on iPhone: tapping the big mic button starts recording, tapping again transcribes and marks it Copied, then opening the recording shows the full transcript.",
+        },
+        {
+          clip: "groqdictate-retry",
+          label: "Retrying",
+          caption: "Sending a failed part once signal returns",
+          alt: "A recording made offline shows its first part transcribed and the second marked for retry. Tapping Retry transcription fills in the missing text.",
+        },
+      ],
+    },
+    {
+      title: "The Mac app",
+      text: "Press Right ⌘, talk, press it again, and the text pastes at your cursor. The panel waits until the mic actually delivers sound before moving its bars, so you know when Bluetooth headphones have woken up.",
+      figure: Dictation,
+    },
+    {
+      title: "The weird edge cases",
+      text: "Long recordings turned up three real bugs: iOS blocking a second recorder when Auto-Lock hit on a five-minute split, Whisper inventing “Thank you for watching.” over silence, and iOS 18 silently dropping background clipboard writes while still bumping the change counter. One continuous AAC stream, on-device Silero voice detection on the CPU, and foreground-only copies with a tap-to-copy notification fixed all three.",
+    },
+  ]}
+>
+  <Image slot="icon" src={icon} alt="" width={61} height={61} densities={[1, 2]} class="icon mac-tight" style="view-transition-name: icon-groqdictate" />
+  <p slot="after" class="story-link">
+    Read the story: <a href="/writing/groqdictate">I reluctantly ragecoded my own dictation app</a>
+  </p>
+</Project>
+
+<style>
+  .story-link {
+    position: relative; z-index: 2; width: min(100% - 48px, 600px); margin: 56px auto 0;
+    font-size: 15.5px; color: var(--muted);
+  }
+  .story-link a { color: var(--ink); font-weight: 500; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); }
+</style>

@@ -1,0 +1,60 @@
+---
+import font from "../assets/fonts/bricolage.woff2?url";
+import Room from "../components/room.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  og?: string;
+  ogType?: "website" | "article";
+}
+const { title, description, og, ogType = "website" } = Astro.props;
+const cleanPath = Astro.url.pathname.replace(/\.html$/u, "").replace(/\/index$/u, "") || "/";
+const canonical = cleanPath === "/404" ? undefined : new URL(cleanPath, Astro.site).href;
+const workMatch = /^\/work\/(?<slug>[^/]+)$/u.exec(cleanPath);
+const writingMatch = /^\/writing\/(?<slug>[^/]+)$/u.exec(cleanPath);
+let defaultOg = "/og/index.png";
+if (workMatch?.groups?.slug !== undefined) {
+  defaultOg = `/og/${workMatch.groups.slug}.png`;
+} else if (writingMatch?.groups?.slug !== undefined) {
+  defaultOg = `/og/writing-${writingMatch.groups.slug}.png`;
+}
+const ogPath = og ?? defaultOg;
+const ogImage = new URL(ogPath, Astro.site).href;
+const fontFace = `@font-face{font-family:"Bricolage";src:url("${font}") format("woff2");font-weight:400 700;font-display:fallback}` +
+  // Metric-matched Arial fallbacks for body (400-650) and condensed display headings (700, opsz 96).
+  `@font-face{font-family:"Bricolage fallback";src:local("Arial"),local("ArialMT"),local("Helvetica"),local("Liberation Sans");font-weight:400 650;size-adjust:105.03%;ascent-override:88.55%;descent-override:25.71%;line-gap-override:0%}` +
+  `@font-face{font-family:"Bricolage fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Bold"),local("Liberation Sans Bold");font-weight:700;size-adjust:88.85%;ascent-override:104.6%;descent-override:30.4%;line-gap-override:0%}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Emmanuel Chucks" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Emmanuel Chucks" href="/rss.xml" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFace} />
+  </head>
+  <body>
+    <Room />
+    <slot />
+  </body>
+</html>
