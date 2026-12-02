@@ -21,8 +21,11 @@ export default defineConfig({
     { name: "reduced-motion", use: { ...devices["Desktop Chrome"], reducedMotion: "reduce" } },
   ],
   webServer: {
-    command: "pnpm build && pnpm exec wrangler dev --port 4321 --ip 127.0.0.1",
+    command: isCI
+      ? "pnpm exec wrangler dev --port 4321 --ip 127.0.0.1"
+      : "pnpm build && pnpm exec wrangler dev --port 4321 --ip 127.0.0.1",
     url: "http://localhost:4321",
+    timeout: 180_000,
     reuseExistingServer: !isCI,
   },
 });
