@@ -75,7 +75,7 @@ export home out
 
 jobs=()
 while IFS=$'\t' read -r name master width start speed audio; do
-  [[ -z "$name" || "$name" == \#* ]] && continue
+  [[ -z "$name" || "$name" == \#* || "$name" == "name" ]] && continue
   speed="${speed:-1}"
   audio="${audio:-0}"
   if ((${#want[@]})) && [[ ! " ${want[*]} " == *" $name "* ]]; then continue; fi
