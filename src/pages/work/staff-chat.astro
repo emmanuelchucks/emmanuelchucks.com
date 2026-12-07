@@ -15,7 +15,7 @@ const icon = {
 <Project
   next={{ href: "/work/kontena", title: "Kontena" }}
   {...staffChat}
-  text="Celedom's internal chat app, built from scratch in one Expo codebase with local SQLite on the phone and Cloudflare Workers behind it. Rolling out to the team soon."
+  text="Celedom's internal chat app, built from scratch in one Expo codebase with local SQLite on the phone and Cloudflare Workers behind it. Used daily by the team."
   description="Celedom's local-first staff chat app with an in-app AI assistant, native Swift and Kotlin hold menus, big-emoji physics and local SQLite search."
   steps={[
     {
@@ -80,12 +80,12 @@ const icon = {
     {
       title: "Fast on a phone",
       choose: true,
-      text: "Full history lives in local SQLite, so search runs on the phone in 1 to 3 ms across 50,000 messages instead of over 100 ms. I replaced 58 scroll edge-case flags with two rules so incoming replies, reactions and the keyboard never make the list jump. Messages sent offline queue locally and flush when signal returns.",
+      text: "Full history lives in local SQLite, benchmarked at 1 to 3 ms across 50,000 messages instead of over 100 ms. I replaced 58 scroll edge-case flags with two rules so incoming replies, reactions and the keyboard never make the list jump. Messages sent offline queue locally and flush when signal returns.",
       screens: [
         {
           clip: "chat-find",
           label: "Search",
-          caption: "Local SQLite search across 25,000 messages",
+          caption: "Local SQLite search in a 25,000-message demo chat",
           alt: "In a 25,000-message chat, Ada searches for dj deposit; results narrow live to a June 15 message from Efua and tapping jumps straight to it highlighted.",
         },
         {

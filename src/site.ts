@@ -1,6 +1,6 @@
 export const intro = {
   name: "Emmanuel Chucks",
-  line: "Software engineer. Ten years shipping apps, backends, and the tools behind them.",
+  line: "Senior software engineer. Shipping web and mobile apps, backends, and the tools behind them.",
   place: "Accra, Ghana",
 };
 
