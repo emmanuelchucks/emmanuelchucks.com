@@ -9,7 +9,7 @@ const [panel] = clip("groqdictate-panel");
 
 <div class="dictation">
   <div class="desk shadowed" data-state="idle">
-    <video class="panel" muted playsinline preload="metadata" width="1280" height="400" aria-hidden="true">
+    <video class="panel" muted playsinline preload="metadata" width="1280" height="344" aria-hidden="true">
       <source src={panel.hevc} type='video/mp4; codecs="hvc1.1.6.L150.B0"' />
       <source src={panel.h264} type="video/mp4" />
     </video>
@@ -63,7 +63,7 @@ const [panel] = clip("groqdictate-panel");
   }
   .panel {
     position: absolute; left: 25%; top: 2.8cqw; width: 50%; height: auto; display: block;
-    border-radius: 2.5cqw;
+    border-radius: 3.44cqw;
     box-shadow: 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.1)), 0 0.3cqw 1cqw light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.35));
     opacity: 0; transform: scale(0.98); transition: opacity 180ms ease-out, transform 180ms ease-out;
   }

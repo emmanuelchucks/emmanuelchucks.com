@@ -14,7 +14,7 @@ import { groqDictate } from "../../site";
   description="GroqDictate is a native Swift dictation app for iPhone and Mac on Groq Whisper, built by Emmanuel Chucks."
   steps={[
     {
-      title: "One button on iPhone",
+      title: "The iPhone app",
       leadVisual: true,
       text: "Tap, talk, tap again and the transcript lands on your clipboard. Long recordings upload in five-minute parts while you keep talking, and anything that fails waits on the phone until signal comes back.",
       screens: [
@@ -23,15 +23,19 @@ import { groqDictate } from "../../site";
           eager: true,
           label: "Dictating",
           caption: "Tap, talk, tap again, copied",
-          alt: "GroqDictate on iPhone: tapping the big mic button starts recording, tapping again transcribes and marks it Copied, then opening the recording shows the full transcript.",
+          alt: "GroqDictate on iPhone: tapping the record disc in the bottom dock starts a live waveform, tapping stop transcribes and marks it Copied, then opening the recording shows the full transcript.",
         },
         {
           clip: "groqdictate-retry",
           label: "Retrying",
           caption: "Sending a failed part once signal returns",
-          alt: "A recording made offline shows its first part transcribed and the second marked for retry. Tapping Retry transcription fills in the missing text.",
+          alt: "A recording made offline shows 1 part ready to retry. Opening it and tapping Retry transcription once signal returns fills in the missing text.",
         },
       ],
+    },
+    {
+      title: "The iPhone keyboard",
+      text: "A custom keyboard inserts transcripts straight at the cursor without leaving the app you're in. iOS doesn't give keyboard extensions a microphone and a free Apple team gets no App Groups, so it records through a hidden WKWebView and shares the API key through the app's own Keychain group.",
     },
     {
       title: "The Mac app",
