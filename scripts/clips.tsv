@@ -25,8 +25,8 @@ celebrant-event-light	showcases/celebrant/clips/celebrant-event-light.mp4	native
 celebrant-event-dark	showcases/celebrant/clips/celebrant-event-dark.mp4	native	0	1.35	0
 celebrant-both-accept-light	showcases/celebrant/clips/both-accept-light.mp4	1600	0	1.55	0
 celebrant-both-accept-dark	showcases/celebrant/clips/both-accept-dark.mp4	1600	0	1.55	0
-groqdictate-dictate-light	showcases/groqdictate/clips/groqdictate-dictate-light.mp4	804	0.95	1	0
-groqdictate-dictate-dark	showcases/groqdictate/clips/groqdictate-dictate-dark.mp4	804	0.55	1	0
+groqdictate-dictate-light	showcases/groqdictate/clips/groqdictate-dictate-light.mp4	804	0	1	0
+groqdictate-dictate-dark	showcases/groqdictate/clips/groqdictate-dictate-dark.mp4	804	0	1	0
 groqdictate-retry-light	showcases/groqdictate/clips/groqdictate-retry-light.mp4	804	0	1	0
 groqdictate-retry-dark	showcases/groqdictate/clips/groqdictate-retry-dark.mp4	804	0	1	0
 groqdictate-keyboard-light	showcases/groqdictate/clips/groqdictate-keyboard-light.mp4	804	0	1	0
